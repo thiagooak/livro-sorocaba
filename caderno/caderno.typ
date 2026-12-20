@@ -39,7 +39,7 @@
 
 // Quantas duplas de páginas para leituras fora do clube e páginas livres.
 #let leituras-fora-do-clube = 6
-#let paginas-livres = 8
+#let paginas-livres = 9
 
 // Tamanhos dos caderninhos (assinaturas) no modo `caderninhos`:
 // cada um é um grupinho de folhas dobradas, costurado nos outros,
@@ -106,23 +106,12 @@
 // Cada função abaixo é uma página A5 do caderno, na ordem de leitura.
 
 #let pagina-capa() = [
-  #text(size: 25pt, weight: "bold")[Clube do Livro Desconectado]
+  #v(10mm)
+  #text(size: 28pt, weight: "bold")[Caderno de leituras]
   #v(4mm)
-  #link-azul("Índice") #h(5mm) #link-azul("Sobre o Clube") #h(5mm)
-  #link-azul("Livros Anteriores") #h(5mm) #link-azul("Coluninha")
-  #v(16mm)
-  #text(size: 20pt, weight: "bold")[Caderno de leituras]
-  #v(2mm)
-  #text(size: 14pt)[#ano]
-  #v(12mm)
-  Um caderno para anotar o que você achou dos livros do ano — e dos outros
-  também. Escreva, desenhe, cole, rabisque. Sem pressa e sem tela.
-  #v(6mm)
-  De janeiro a novembro, um livro por mês, alternando Brasil e mundo.
-  Dezembro é livre: sem encontro, sem livro obrigatório.
-  #v(48mm)
-  Este caderno é de
-  #linhas(1)
+  #text(size: 16pt)[#ano]
+  #v(105mm)
+  #text(fill: azul)[#underline("http://livro.sorocaba.br")]
 ]
 
 #let pagina-como-usar() = [
@@ -140,6 +129,9 @@
   #v(8mm)
   #text(style: "italic")[O que espero das leituras deste ano:]
   #linhas(5)
+  #v(10mm)
+  Nome:
+  #linhas(1)
 ]
 
 #let pagina-mapa() = [
@@ -147,96 +139,88 @@
   #titulo-pagina([Os onze livros de #ano])
   #for livro in livros {
     grid(
-      columns: (7mm, 13mm, 1fr),
+      columns: (7mm, 13mm, 1fr, 28mm),
       caixa(), text(fill: azul, size: 8.5pt, weight: "bold", livro.mes),
       [
         #text(weight: "bold", size: 10.5pt, livro.titulo) \
         #text(fill: cinza, size: 8.5pt)[#livro.autor · #livro.pais]
       ],
+      [
+        #text(fill: cinza, size: 8pt)[data]
+        #linhas(1)
+      ],
     )
     v(2mm)
   }
-  #v(2mm)
-  DEZ — livre. Sem encontro, sem livro obrigatório.
   #v(3mm)
   #text(style: "italic", fill: cinza, size: 9.5pt)[
     Brasil e mundo, alternando — sem repetir país.
   ]
+  #v(8mm)
+  Encontros no Bretão — Av. Pereira da Silva, 900, Jardim Santa Rosália,
+  Sorocaba.
 ]
 
 #let pagina-quero-ler() = [
   #cabecalho("Meu ano de leitura")
-  #titulo-pagina("Quero ler também")
+  #titulo-pagina("Outras leituras")
   #for _ in range(10) {
     grid(columns: (7mm, 1fr), caixa(), linhas(1))
     v(2.5mm)
   }
   #v(4mm)
-  #text(style: "italic")[Uma meta gentil para o ano:]
+  #text(style: "italic")[Uma meta para o ano:]
   #linhas(3)
 ]
 
-#let pagina-encontros() = [
-  #cabecalho("Encontros")
-  #titulo-pagina("Datas e lugares")
-  #grid(
-    columns: (18mm, 1fr),
-    text(fill: cinza, size: 8pt, weight: "bold")[mês],
-    text(fill: cinza, size: 8pt, weight: "bold")[data / lugar / quem foi],
-  )
-  #v(3mm)
-  #for livro in livros {
-    grid(
-      columns: (18mm, 1fr),
-      text(fill: azul, size: 8.5pt, weight: "bold", livro.mes),
-      linhas(1),
+#let nota-e-recomendacao() = {
+  text(fill: cinza, size: 9.5pt)[Minha nota]
+  h(4mm)
+  for i in range(1, 6) {
+    box(
+      width: 6.8mm, height: 6.8mm, stroke: 0.7pt + black, radius: 50%,
+      baseline: 30%, align(center + horizon, text(size: 8pt, str(i))),
     )
-    v(2.5mm)
+    h(2mm)
   }
-  #grid(
-    columns: (18mm, 1fr),
-    text(fill: azul, size: 8.5pt, weight: "bold")[DEZ],
-    text(style: "italic", fill: cinza)[livre — sem encontro],
-  )
-]
+  v(4mm)
+  text(fill: cinza, size: 9.5pt)[Recomendaria?]
+  h(4mm)
+  caixa(); h(2mm); text(fill: cinza, size: 9pt)[sim]
+  h(6mm)
+  caixa(); h(2mm); text(fill: cinza, size: 9pt)[não]
+}
 
 #let pagina-livro-esquerda(livro) = [
   #cabecalho[#livro.mes · #livro.pais]
   #text(size: 20pt, weight: "bold", livro.titulo)
   #v(2mm)
   #text(fill: cinza, livro.autor)
-  #v(7mm)
+  #v(6mm)
+  #nota-e-recomendacao()
+  #v(8mm)
   #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[terminei de ler]
-  #h(14mm)
+  #h(10mm)
   #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[fui ao encontro]
-  #v(10mm)
-  #pergunta("Uma frase, cena ou imagem que ficou:")
-  #pergunta(livro.pergunta)
-  #pergunta("O que eu quero perguntar ou discutir no encontro:")
-  #text(style: "italic", fill: cinza, size: 9pt)[mais anotações]
-  #pontos(28mm)
+  #v(4mm)
+  #text(fill: cinza, size: 9pt)[data do encontro:]
+  #linhas(1)
+  #v(8mm)
+  #pergunta("Uma frase, cena ou imagem:", n-linhas: 3)
+  #pergunta(livro.pergunta, n-linhas: 4)
+  #pergunta("O que eu quero perguntar ou discutir:", n-linhas: 3)
 ]
 
 #let pagina-livre-com-depois() = [
   #cabecalho("Espaço livre")
   #text(style: "italic", fill: cinza, size: 9.5pt)[escreva, desenhe, cole, rabisque]
   #v(4mm)
-  #pontos(108mm)
+  #pontos(128mm)
   #line(length: 100%, stroke: 0.45pt + linha-cor)
   #v(4mm)
   #text(fill: azul, size: 9.5pt, weight: "bold")[Depois do encontro]
   #v(3mm)
   #pergunta("Uma ideia de outra pessoa que mudou minha leitura:", n-linhas: 2)
-  #text(fill: cinza, size: 9.5pt)[Minha nota]
-  #h(6mm)
-  #for i in range(1, 6) {
-    box(
-      width: 6.8mm, height: 6.8mm, stroke: 0.7pt + black, radius: 50%,
-      baseline: 30%, align(center + horizon, text(size: 8pt, str(i))),
-    )
-    h(2.5mm)
-  }
-  #h(4mm) #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[recomendaria]
 ]
 
 #let pagina-dezembro-esquerda() = [
@@ -302,19 +286,15 @@
 #let pagina-contracapa() = [
   #v(30mm)
   #text(style: "italic", size: 15pt)[
-    Um ano, onze livros, muitas conversas — e um dezembro livre.
+    “Sempre imaginei que o Paraíso fosse uma espécie de biblioteca.”
   ]
-  #v(110mm)
+  #v(5mm)
+  #text(fill: cinza)[— Jorge Luis Borges]
+  #v(105mm)
   #text(fill: cinza, size: 9.5pt)[Clube do Livro Desconectado · Sorocaba]
   #v(3mm)
   #link-azul("livro.sorocaba.br")
-  #v(4mm)
-  #text(style: "italic", fill: cinza, size: 9.5pt)[
-    Costurado à mão, com linha vermelha.
-  ]
 ]
-
-// ---------------------------------------------------------------- montagem
 
 #let paginas = (
   (
@@ -322,7 +302,6 @@
     pagina-como-usar(),
     pagina-mapa(),
     pagina-quero-ler(),
-    pagina-encontros(),
   )
     + livros.map(livro => (pagina-livro-esquerda(livro), pagina-livre-com-depois())).flatten()
     + (pagina-dezembro-esquerda(), pagina-livre())
