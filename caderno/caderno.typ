@@ -4,6 +4,7 @@
 // Gerar os PDFs (veja o README.md):
 //   typst compile caderno.typ caderno-leitura.pdf
 //   typst compile --input modo=imprimir caderno.typ caderno-imprimir.pdf
+//   typst compile --input modo=caderninhos caderno.typ caderno-caderninhos.pdf
 
 // ---------------------------------------------------------------- dados
 
@@ -39,6 +40,11 @@
 // Quantas duplas de páginas para leituras fora do clube e páginas livres.
 #let leituras-fora-do-clube = 6
 #let paginas-livres = 8
+
+// Tamanhos dos caderninhos (assinaturas) no modo `caderninhos`:
+// cada um é um grupinho de folhas dobradas, costurado nos outros,
+// com uma capa separada em volta. A soma precisa ser o total de páginas.
+#let caderninhos = (16, 12, 12, 12)
 
 // ---------------------------------------------------------------- estilo
 // Mesmo espírito do site livro.sorocaba.br: branco, serifada, preto,
@@ -335,29 +341,69 @@
 
 #let modo = sys.inputs.at("modo", default: "leitura")
 
-#if modo == "imprimir" {
-  // Imposição para caderninho: duas páginas A5 por folha A4 deitada,
-  // na ordem em que as folhas dobradas e encaixadas leem certo.
+// Uma página A5 posicionada num lado da folha A4 deitada.
+// `lado` é "esquerda" ou "direita"; a margem maior fica junto à dobra.
+#let pagina-na-folha(numero, lado) = box(
+  width: 148.5mm, height: 210mm,
+  inset: if lado == "esquerda" {
+    (left: 12mm, right: 15mm, top: 12mm, bottom: 12mm)
+  } else {
+    (left: 15mm, right: 12mm, top: 12mm, bottom: 12mm)
+  },
+)[
+  #paginas.at(numero - 1)
+  #place(
+    if lado == "esquerda" { bottom + left } else { bottom + right },
+    text(fill: cinza, size: 8pt, str(numero)),
+  )
+]
+
+#let folha(esq, dir) = grid(
+  columns: (148.5mm, 148.5mm),
+  pagina-na-folha(esq, "esquerda"),
+  pagina-na-folha(dir, "direita"),
+)
+
+// Lados de folha (frente e verso de cada folha) de um bloco de páginas
+// que começa na página `inicio` (1-based) e tem `quantidade` páginas,
+// já na ordem de dobrar e encaixar.
+#let lados-do-bloco(inicio, quantidade) = {
+  let lados = ()
+  for folha in range(int(quantidade / 4)) {
+    lados.push((inicio + quantidade - 1 - 2 * folha, inicio + 2 * folha))
+    lados.push((inicio + 1 + 2 * folha, inicio + quantidade - 2 - 2 * folha))
+  }
+  lados
+}
+
+#if modo == "imprimir" or modo == "caderninhos" {
   set page(width: 297mm, height: 210mm, margin: 0mm)
-  let total = paginas.len()
-  let folhas = int(total / 4)
-  for folha in range(folhas) {
-    let frente = (total - 2 * folha, 1 + 2 * folha) // páginas (esq, dir), 1-based
-    let verso = (2 + 2 * folha, total - 1 - 2 * folha)
-    for (lado, (esq, dir)) in (frente, verso).enumerate() {
-      grid(
-        columns: (148.5mm, 148.5mm),
-        box(width: 148.5mm, height: 210mm, inset: (left: 12mm, right: 15mm, top: 12mm, bottom: 12mm))[
-          #paginas.at(esq - 1)
-          #place(bottom + left, text(fill: cinza, size: 8pt, str(esq)))
-        ],
-        box(width: 148.5mm, height: 210mm, inset: (left: 15mm, right: 12mm, top: 12mm, bottom: 12mm))[
-          #paginas.at(dir - 1)
-          #place(bottom + right, text(fill: cinza, size: 8pt, str(dir)))
-        ],
+  let lados = ()
+  if modo == "caderninhos" {
+    // Primeiro lado: a capa separada (contracapa à esquerda, capa à
+    // direita), para imprimir de um lado só em papel grosso.
+    lados.push((paginas.len(), 1))
+    // Depois, cada caderninho imposto separadamente, na ordem de empilhar.
+    assert(
+      caderninhos.sum() == paginas.len(),
+      message: "a soma dos caderninhos precisa ser o total de páginas",
+    )
+    let inicio = 1
+    for quantidade in caderninhos {
+      assert(
+        calc.rem(quantidade, 4) == 0,
+        message: "cada caderninho precisa de um total de páginas múltiplo de 4",
       )
-      if folha * 2 + lado + 1 < folhas * 2 { pagebreak() }
+      lados += lados-do-bloco(inicio, quantidade)
+      inicio += quantidade
     }
+  } else {
+    // Um caderno só: todas as folhas encaixadas umas dentro das outras.
+    lados = lados-do-bloco(1, paginas.len())
+  }
+  for (i, (esq, dir)) in lados.enumerate() {
+    folha(esq, dir)
+    if i + 1 < lados.len() { pagebreak() }
   }
 } else {
   // Ordem de leitura, uma página A5 por vez (para ler na tela).
