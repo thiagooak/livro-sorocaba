@@ -1,4 +1,4 @@
-// Caderno de leituras 2027 — Clube do Livro Desconectado
+// Caderno de leituras 2027. Clube do Livro Desconectado
 //
 // Para customizar, edite a lista `livros` e os textos abaixo.
 // Gerar os PDFs (veja o README.md):
@@ -18,28 +18,28 @@
   (mes: "FEV", pais: "Brasil", titulo: "Vidas secas", autor: "Graciliano Ramos",
    pergunta: "Como a paisagem molda as pessoas nesta história?"),
   (mes: "MAR", pais: "Austrália", titulo: "A Chegada", autor: "Shaun Tan",
-   pergunta: "Que imagem ficou com você — e o que ela diz sem palavras?"),
+   pergunta: "Que imagem ficou com você? O que ela diz sem palavras?"),
   (mes: "ABR", pais: "Brasil", titulo: "Capitães da areia", autor: "Jorge Amado",
    pergunta: "A cidade protege, expulsa ou forma essas crianças?"),
   (mes: "MAI", pais: "Tanzânia", titulo: "Paraíso", autor: "Abdulrazak Gurnah",
    pergunta: "Onde você sentiu o poder agindo sobre a vida do protagonista?"),
-  (mes: "JUN", pais: "Brasil", titulo: "Antes do baile verde", autor: "Lygia Fagundes Telles",
-   pergunta: "Qual conto mais te pegou? O que ele esconde até o fim?"),
+  (mes: "JUN", pais: "Brasil", titulo: "Relato de um certo Oriente", autor: "Milton Hatoum",
+   pergunta: "Muitas vozes contam esta história: em qual você mais confiou?"),
   (mes: "JUL", pais: "Nigéria", titulo: "O mundo se despedaça", autor: "Chinua Achebe",
    pergunta: "O que está desmoronando aqui: uma pessoa, uma cultura, um mundo?"),
-  (mes: "AGO", pais: "Brasil", titulo: "Torto Arado", autor: "Itamar Vieira Junior",
-   pergunta: "Como terra, família e memória se amarram neste livro?"),
+  (mes: "AGO", pais: "Brasil", titulo: "O filho eterno", autor: "Cristovão Tezza",
+   pergunta: "O que muda no pai ao longo do livro? E o que não muda?"),
   (mes: "SET", pais: "Afeganistão", titulo: "A cidade do sol", autor: "Khaled Hosseini",
    pergunta: "O que a amizade entre as protagonistas torna possível?"),
   (mes: "OUT", pais: "Brasil", titulo: "O avesso da pele", autor: "Jeferson Tenório",
    pergunta: "Que conversa entre pai e filho atravessa o livro inteiro?"),
-  (mes: "NOV", pais: "Japão", titulo: "Norwegian Wood", autor: "Haruki Murakami",
-   pergunta: "Como o livro fala de perda sem deixar de falar de vida?"),
+  (mes: "NOV", pais: "China", titulo: "O problema dos três corpos", autor: "Cixin Liu",
+   pergunta: "Se o contato chegasse amanhã, a humanidade estaria pronta?"),
 )
 
 // Quantas duplas de páginas para leituras fora do clube e páginas livres.
 #let leituras-fora-do-clube = 6
-#let paginas-livres = 9
+#let paginas-livres = 11
 
 // Tamanhos dos caderninhos (assinaturas) no modo `caderninhos`:
 // cada um é um grupinho de folhas dobradas, costurado nos outros,
@@ -111,54 +111,58 @@
   #v(4mm)
   #text(size: 16pt)[#ano]
   #v(105mm)
-  #text(fill: azul)[#underline("http://livro.sorocaba.br")]
+  #text(fill: azul)[#underline("https://livro.sorocaba.br")]
 ]
 
 #let pagina-como-usar() = [
   #cabecalho("Antes de começar")
   #titulo-pagina("Como usar este caderno")
-  • Anote durante a leitura, não só depois. Uma frase basta.
+  • O caderno é seu, faça o que achar melhor
 
-  ○ Circule o que quiser levar para o encontro.
-
-  ? Guarde as dúvidas: elas costumam render as melhores conversas.
-
-  ★ Depois do encontro, registre uma ideia que não era sua.
-
-  ✎ Desenhe sem vergonha. Ninguém vai corrigir.
   #v(8mm)
   #text(style: "italic")[O que espero das leituras deste ano:]
-  #linhas(5)
+  #linhas(10)
   #v(10mm)
   Nome:
   #linhas(1)
 ]
 
+#let nomes-dos-meses = (
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+)
+
+// Os encontros são sempre na quarta quinta-feira do mês.
+#let data-do-encontro(mes) = {
+  let dia-1 = datetime(year: ano, month: mes, day: 1)
+  // weekday(): 1 = segunda … 4 = quinta … 7 = domingo
+  let primeira-quinta = 1 + calc.rem(4 - dia-1.weekday() + 7, 7)
+  datetime(year: ano, month: mes, day: primeira-quinta + 21)
+}
+
 #let pagina-mapa() = [
   #cabecalho("Mapa do ano")
-  #titulo-pagina([Os onze livros de #ano])
-  #for livro in livros {
+  #titulo-pagina("Clube")
+  #for (i, livro) in livros.enumerate() {
     grid(
-      columns: (7mm, 13mm, 1fr, 28mm),
+      columns: (7mm, 13mm, 1fr, 20mm),
       caixa(), text(fill: azul, size: 8.5pt, weight: "bold", livro.mes),
       [
         #text(weight: "bold", size: 10.5pt, livro.titulo) \
         #text(fill: cinza, size: 8.5pt)[#livro.autor · #livro.pais]
       ],
-      [
-        #text(fill: cinza, size: 8pt)[data]
-        #linhas(1)
-      ],
+      align(right, text(size: 10.5pt, data-do-encontro(i + 1).display("[day]/[month]"))),
     )
     v(2mm)
   }
   #v(3mm)
   #text(style: "italic", fill: cinza, size: 9.5pt)[
-    Brasil e mundo, alternando — sem repetir país.
+    Brasil e mundo, alternando.
   ]
   #v(8mm)
-  Encontros no Bretão — Av. Pereira da Silva, 900, Jardim Santa Rosália,
-  Sorocaba.
+  Encontros sempre na quarta quinta-feira do mês.
+
+  Bretão: Av. Pereira da Silva, 900, Jardim Santa Rosália, Sorocaba.
 ]
 
 #let pagina-quero-ler() = [
@@ -173,9 +177,7 @@
   #linhas(3)
 ]
 
-#let nota-e-recomendacao() = {
-  text(fill: cinza, size: 9.5pt)[Minha nota]
-  h(4mm)
+#let nota() = {
   for i in range(1, 6) {
     box(
       width: 6.8mm, height: 6.8mm, stroke: 0.7pt + black, radius: 50%,
@@ -183,16 +185,18 @@
     )
     h(2mm)
   }
-  v(4mm)
-  text(fill: cinza, size: 9.5pt)[Recomendaria?]
-  h(4mm)
-  caixa(); h(2mm); text(fill: cinza, size: 9pt)[sim]
-  h(6mm)
-  caixa(); h(2mm); text(fill: cinza, size: 9pt)[não]
 }
 
-#let pagina-livro-esquerda(livro) = [
-  #cabecalho[#livro.mes · #livro.pais]
+#let nota-e-recomendacao() = {
+  nota()
+  v(4mm)
+  caixa(); h(2mm); text(fill: cinza, size: 9pt)[recomendaria]
+  h(10mm)
+  caixa(); h(2mm); text(fill: cinza, size: 9pt)[não recomendaria]
+}
+
+#let pagina-livro-esquerda(mes, livro) = [
+  #cabecalho[#nomes-dos-meses.at(mes - 1) · #livro.pais]
   #text(size: 20pt, weight: "bold", livro.titulo)
   #v(2mm)
   #text(fill: cinza, livro.autor)
@@ -202,38 +206,10 @@
   #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[terminei de ler]
   #h(10mm)
   #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[fui ao encontro]
-  #v(4mm)
-  #text(fill: cinza, size: 9pt)[data do encontro:]
-  #linhas(1)
-  #v(8mm)
+  #v(10mm)
   #pergunta("Uma frase, cena ou imagem:", n-linhas: 3)
   #pergunta(livro.pergunta, n-linhas: 4)
   #pergunta("O que eu quero perguntar ou discutir:", n-linhas: 3)
-]
-
-#let pagina-livre-com-depois() = [
-  #cabecalho("Espaço livre")
-  #text(style: "italic", fill: cinza, size: 9.5pt)[escreva, desenhe, cole, rabisque]
-  #v(4mm)
-  #pontos(128mm)
-  #line(length: 100%, stroke: 0.45pt + linha-cor)
-  #v(4mm)
-  #text(fill: azul, size: 9.5pt, weight: "bold")[Depois do encontro]
-  #v(3mm)
-  #pergunta("Uma ideia de outra pessoa que mudou minha leitura:", n-linhas: 2)
-]
-
-#let pagina-dezembro-esquerda() = [
-  #cabecalho("DEZ · livre")
-  #titulo-pagina("Dezembro livre")
-  Sem encontro, sem livro obrigatório. Use como quiser: reler um favorito,
-  ler fora do clube, presentear um livro, ou não ler nada.
-  #v(8mm)
-  #pergunta("O que eu li (ou reli) em dezembro:")
-  #pergunta("Um livro que dei ou quero dar de presente:")
-  #pergunta("O que fica deste ano de leituras:")
-  #text(style: "italic", fill: cinza, size: 9pt)[mais anotações]
-  #pontos(28mm)
 ]
 
 #let pagina-livre() = [
@@ -251,13 +227,13 @@
   #text(fill: cinza, size: 8.5pt, weight: "bold")[Autor(a)]
   #linhas(1)
   #v(9mm)
+  #nota()
+  #v(6mm)
   #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[terminei de ler]
   #v(10mm)
-  #pergunta("Uma frase, cena ou imagem que ficou:")
-  #pergunta("O que este livro mudou, confirmou ou bagunçou em mim?")
-  #pergunta("Para quem eu indicaria — e por quê:")
-  #text(style: "italic", fill: cinza, size: 9pt)[mais anotações]
-  #pontos(24mm)
+  #pergunta("Uma frase, cena ou imagem:", n-linhas: 4)
+  #pergunta("Do que este livro fala, para mim?", n-linhas: 4)
+  #pergunta("Se eu fosse levar este livro para o clube, o que eu perguntaria?", n-linhas: 3)
 ]
 
 #let pagina-pontilhada() = [
@@ -289,7 +265,7 @@
     “Sempre imaginei que o Paraíso fosse uma espécie de biblioteca.”
   ]
   #v(5mm)
-  #text(fill: cinza)[— Jorge Luis Borges]
+  #text(fill: cinza)[Jorge Luis Borges]
   #v(105mm)
   #text(fill: cinza, size: 9.5pt)[Clube do Livro Desconectado · Sorocaba]
   #v(3mm)
@@ -303,10 +279,12 @@
     pagina-mapa(),
     pagina-quero-ler(),
   )
-    + livros.map(livro => (pagina-livro-esquerda(livro), pagina-livre-com-depois())).flatten()
-    + (pagina-dezembro-esquerda(), pagina-livre())
+    + livros
+      .enumerate()
+      .map(((i, livro)) => (pagina-livro-esquerda(i + 1, livro), pagina-livre()))
+      .flatten()
     + range(leituras-fora-do-clube)
-      .map(_ => (pagina-fora-do-clube-esquerda(), pagina-livre-com-depois()))
+      .map(_ => (pagina-fora-do-clube-esquerda(), pagina-livre()))
       .flatten()
     + range(paginas-livres).map(_ => pagina-pontilhada())
     + (pagina-fim-do-ano(), pagina-frases(), pagina-contracapa())
@@ -320,6 +298,9 @@
 
 #let modo = sys.inputs.at("modo", default: "leitura")
 
+// As duas primeiras páginas e a última (verso do caderno) ficam sem número.
+#let tem-numero(numero) = numero > 2 and numero < paginas.len()
+
 // Uma página A5 posicionada num lado da folha A4 deitada.
 // `lado` é "esquerda" ou "direita"; a margem maior fica junto à dobra.
 #let pagina-na-folha(numero, lado) = box(
@@ -331,10 +312,12 @@
   },
 )[
   #paginas.at(numero - 1)
-  #place(
-    if lado == "esquerda" { bottom + left } else { bottom + right },
-    text(fill: cinza, size: 8pt, str(numero)),
-  )
+  #if tem-numero(numero) {
+    place(
+      if lado == "esquerda" { bottom + left } else { bottom + right },
+      text(fill: cinza, size: 8pt, str(numero)),
+    )
+  }
 ]
 
 #let folha(esq, dir) = grid(
@@ -389,8 +372,10 @@
   set page(
     width: 148.5mm, height: 210mm,
     margin: (inside: 15mm, outside: 12mm, top: 12mm, bottom: 12mm),
-    numbering: "1",
-    number-align: center,
+    footer: context {
+      let numero = here().page()
+      if tem-numero(numero) { align(center, str(numero)) }
+    },
   )
   for (i, pagina) in paginas.enumerate() {
     pagina
