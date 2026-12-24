@@ -24,9 +24,14 @@ typst compile --input modo=imprimir caderno.typ caderno-imprimir.pdf
 
 # caderninhos separados (assinaturas) + capa, para costurar e colar a capa
 typst compile --input modo=caderninhos caderno.typ caderno-caderninhos.pdf
+
+# o mesmo, separado em arquivos para impressora sem frente e verso
+./gerar-impressao.sh
 ```
 
-São 52 páginas, ou seja, 13 folhas A4 por caderno.
+São 50 páginas. A capa e a quarta capa ficam numa folha só, com o verso em
+branco, e o miolo tem as outras 48: 13 folhas A4 por caderno, contando a
+capa.
 
 ## Customizar
 
@@ -37,11 +42,12 @@ Tudo fica em `caderno.typ`:
 - `leituras-fora-do-clube` e `paginas-livres`, que controlam quantas duplas
   extras e páginas pontilhadas o caderno tem;
 - `caderninhos`, os tamanhos das assinaturas no modo `caderninhos`
-  (hoje 16 + 12 + 12 + 12 páginas);
+  (hoje 12 + 12 + 12 + 12 páginas, sem a capa e a quarta capa);
 - os textos de cada página, nas funções `pagina-*`.
 
-O total de páginas precisa continuar múltiplo de 4 para a costura no meio
-funcionar — o arquivo avisa com um erro se não for.
+O miolo (o total de páginas menos a capa e a quarta capa) precisa continuar
+múltiplo de 4 para a costura no meio funcionar. O arquivo avisa com um erro
+se não for.
 
 ## Imprimir e costurar
 
@@ -50,7 +56,7 @@ funcionar — o arquivo avisa com um erro se não for.
 1. Imprima `caderno-imprimir.pdf` em A4, frente e verso **virando na borda
    curta** (*flip on short edge*), escala 100% (sem "ajustar à página").
    Papel pólen/offset 90g para o miolo; a primeira folha (capa e
-   contracapa) pode ir num papel mais grosso, tipo 180g.
+   quarta capa, com o verso em branco) pode ir num papel mais grosso, tipo 180g.
 2. Mantenha as folhas na ordem que saíram, dobre cada uma ao meio e encaixe
    uma dentro da outra.
 3. Fure a dobra com uma sovela em 3 pontos: no centro e a uns 7cm acima e
@@ -62,7 +68,7 @@ funcionar — o arquivo avisa com um erro se não for.
 ### Caderninhos separados com capa (modo `caderninhos`)
 
 Recomendado para durar o ano todo: o miolo é dividido em 4 caderninhos
-(16 + 12 + 12 + 12 páginas), que dobram melhor e abrem planos, com uma capa
+(12 + 12 + 12 + 12 páginas), que dobram melhor e abrem planos, com uma capa
 separada em volta.
 
 1. O primeiro lado do PDF é a **capa**: imprima só ele, de um lado só, em
@@ -70,8 +76,7 @@ separada em volta.
    imprima em A4 frente e verso virando na borda curta, escala 100%, em
    papel pólen/offset 90g.
 2. Dobre cada folha do miolo ao meio e monte os caderninhos na ordem em que
-   as folhas saíram: o primeiro caderninho tem 4 folhas, os outros têm 3
-   folhas cada. Empilhe os caderninhos na ordem.
+   as folhas saíram: cada caderninho tem 3 folhas. Empilhe os caderninhos na ordem.
 3. Com a sovela, fure a dobra de cada caderninho nos mesmos 3 pontos: no
    centro e a uns 7cm acima e abaixo dele. Use o primeiro caderninho como
    gabarito para os outros.
@@ -84,3 +89,26 @@ separada em volta.
 5. Passe cola PVA (cola branca) na lombada do miolo costurado, dobre a capa
    ao meio, encaixe o miolo dentro dela e cole a lombada na dobra da capa.
    Deixe secar prensado sob livros pesados.
+
+### Impressora sem frente e verso automático
+
+`./gerar-impressao.sh` gera, na pasta `impressao/`, o modo `caderninhos`
+separado em arquivos:
+
+- `0-capa.pdf`: a capa, de um lado só (verso em branco);
+- para cada caderninho, `N-caderninho-N-frente.pdf` (a frente de cada
+  folha) e `N-caderninho-N-verso.pdf` (o verso de cada folha).
+
+Para cada caderninho:
+
+1. Imprima o arquivo `frente`, em A4, escala 100%.
+2. Pegue as folhas impressas e coloque de volta na bandeja para imprimir
+   do outro lado, sem mudar a ordem delas.
+3. Imprima o arquivo `verso`.
+
+Cada impressora puxa o papel de um jeito. Antes de imprimir tudo, teste com
+uma folha: imprima só a primeira página do `frente`, marque com um lápis
+qual é a borda de cima e por qual lado ela entrou, coloque de volta e
+imprima só a primeira página do `verso`. A página 2 precisa ficar atrás da
+página 1, do mesmo lado do papel e sem ficar de cabeça para baixo. Quando
+acertar, faça sempre do mesmo jeito.

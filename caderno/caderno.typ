@@ -39,12 +39,14 @@
 
 // Quantas duplas de páginas para leituras fora do clube e páginas livres.
 #let leituras-fora-do-clube = 6
-#let paginas-livres = 11
+#let paginas-livres = 9
 
 // Tamanhos dos caderninhos (assinaturas) no modo `caderninhos`:
 // cada um é um grupinho de folhas dobradas, costurado nos outros,
-// com uma capa separada em volta. A soma precisa ser o total de páginas.
-#let caderninhos = (16, 12, 12, 12)
+// com uma capa separada em volta. A capa (primeira página) e a quarta capa
+// (última) ficam só na capa, então a soma precisa ser o total de páginas
+// menos 2.
+#let caderninhos = (12, 12, 12, 12)
 
 // ---------------------------------------------------------------- estilo
 // Mesmo espírito do site livro.sorocaba.br: branco, serifada, preto,
@@ -290,10 +292,11 @@
     + (pagina-fim-do-ano(), pagina-frases(), pagina-contracapa())
 )
 
-// Para costurar no meio, o total precisa ser múltiplo de 4.
+// A capa e a quarta capa ficam numa folha só, com o verso em branco. Para
+// costurar no meio, o miolo (o resto) precisa ter um total múltiplo de 4.
 #assert(
-  calc.rem(paginas.len(), 4) == 0,
-  message: "o caderno precisa de um total de páginas múltiplo de 4",
+  calc.rem(paginas.len() - 2, 4) == 0,
+  message: "o miolo (todas as páginas menos a capa e a quarta capa) precisa ter um total de páginas múltiplo de 4",
 )
 
 #let modo = sys.inputs.at("modo", default: "leitura")
@@ -320,10 +323,11 @@
   }
 ]
 
+// `none` é uma página em branco (o verso da capa e da quarta capa).
 #let folha(esq, dir) = grid(
   columns: (148.5mm, 148.5mm),
-  pagina-na-folha(esq, "esquerda"),
-  pagina-na-folha(dir, "direita"),
+  if esq != none { pagina-na-folha(esq, "esquerda") },
+  if dir != none { pagina-na-folha(dir, "direita") },
 )
 
 // Lados de folha (frente e verso de cada folha) de um bloco de páginas
@@ -338,32 +342,59 @@
   lados
 }
 
+// Para impressoras sem frente e verso automático dá para gerar só uma
+// parte e só um lado das folhas (veja o gerar-impressao.sh):
+//   --input parte=capa | 1 | 2 | ...   (só no modo `caderninhos`)
+//   --input lado=frente | verso
+#let parte = sys.inputs.at("parte", default: none)
+#let lado = sys.inputs.at("lado", default: none)
+
+// Quantos caderninhos existem, para o gerar-impressao.sh.
+#metadata(caderninhos.len()) <caderninhos>
+
 #if modo == "imprimir" or modo == "caderninhos" {
   set page(width: 297mm, height: 210mm, margin: 0mm)
+  // Cada lado de folha: (esquerda, direita, parte, lado).
+  let marcar(lados, nome) = lados
+    .enumerate()
+    .map(((i, (esq, dir))) => (esq, dir, nome, if calc.even(i) { "frente" } else { "verso" }))
   let lados = ()
   if modo == "caderninhos" {
     // Primeiro lado: a capa separada (contracapa à esquerda, capa à
     // direita), para imprimir de um lado só em papel grosso.
-    lados.push((paginas.len(), 1))
-    // Depois, cada caderninho imposto separadamente, na ordem de empilhar.
+    lados.push((paginas.len(), 1, "capa", "frente"))
+    // Depois, cada caderninho do miolo imposto separadamente, na ordem de
+    // empilhar.
     assert(
-      caderninhos.sum() == paginas.len(),
-      message: "a soma dos caderninhos precisa ser o total de páginas",
+      caderninhos.sum() == paginas.len() - 2,
+      message: "a soma dos caderninhos precisa ser o total de páginas menos 2 (a capa e a quarta capa)",
     )
-    let inicio = 1
-    for quantidade in caderninhos {
+    let inicio = 2
+    for (n, quantidade) in caderninhos.enumerate() {
       assert(
         calc.rem(quantidade, 4) == 0,
         message: "cada caderninho precisa de um total de páginas múltiplo de 4",
       )
-      lados += lados-do-bloco(inicio, quantidade)
+      lados += marcar(lados-do-bloco(inicio, quantidade), str(n + 1))
       inicio += quantidade
     }
   } else {
-    // Um caderno só: todas as folhas encaixadas umas dentro das outras.
-    lados = lados-do-bloco(1, paginas.len())
+    // Um caderno só: todas as folhas encaixadas umas dentro das outras. A
+    // folha de fora tem a capa e a quarta capa, com o verso em branco.
+    let n = paginas.len()
+    let posicao-para-pagina(pos) = if pos == 1 { 1 } else if pos == 2 or pos == n + 1 {
+      none
+    } else if pos == n + 2 { n } else { pos - 1 }
+    lados = marcar(
+      lados-do-bloco(1, n + 2).map(((esq, dir)) => (posicao-para-pagina(esq), posicao-para-pagina(dir))),
+      "1",
+    )
   }
-  for (i, (esq, dir)) in lados.enumerate() {
+  lados = lados.filter(((_, _, p, l)) => (
+    (parte == none or p == parte) and (lado == none or l == lado)
+  ))
+  assert(lados.len() > 0, message: "nenhum lado de folha para essa parte e lado")
+  for (i, (esq, dir, ..)) in lados.enumerate() {
     folha(esq, dir)
     if i + 1 < lados.len() { pagebreak() }
   }
