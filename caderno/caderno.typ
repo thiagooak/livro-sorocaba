@@ -12,30 +12,77 @@
 #let ano = 2027
 
 // Um livro por mês, de janeiro a novembro. Dezembro é livre.
-// `pergunta` é a pergunta-guia da dupla de páginas daquele livro.
+// `publicacao` é o ano da primeira edição, no original.
+// `pergunta` é a pergunta-guia da página daquele livro.
+// `sobre-livro`, `sobre-autor` e `sobre-pais` são os parágrafos curtos da
+// página; `sobre-pais` fica `none` quando o livro é do Brasil.
 #let livros = (
   (mes: "JAN", pais: "Finlândia", titulo: "O livro do verão", autor: "Tove Jansson",
-   pergunta: "Que lugar deste livro você gostaria de guardar na memória?"),
+   publicacao: 1972,
+   pergunta: "Que lugar deste livro você gostaria de guardar na memória?",
+   sobre-livro: [Sofia, de seis anos, e a avó passam o verão numa pequena ilha do golfo da Finlândia. São capítulos curtos, quase contos, sobre o mar, o tempo, a natureza e a velhice.],
+   sobre-autor: [Tove Jansson (1914–2001) foi escritora, pintora e ilustradora, criadora dos Mumins. A avó e a menina do livro foram inspiradas na mãe e na sobrinha dela.],
+   sobre-pais: [A Finlândia tem cerca de 5,6 milhões de habitantes e duas línguas oficiais, o finlandês e o sueco. Tove escrevia em sueco, a língua da minoria a que pertencia.]),
   (mes: "FEV", pais: "Brasil", titulo: "Vidas secas", autor: "Graciliano Ramos",
-   pergunta: "Como a paisagem molda as pessoas nesta história?"),
+   publicacao: 1938,
+   pergunta: "Como a paisagem molda as pessoas nesta história?",
+   sobre-livro: [Fabiano, sinhá Vitória, os dois filhos e a cachorra Baleia fogem da seca pelo sertão nordestino. Os capítulos podem ser lidos quase como contos separados.],
+   sobre-autor: [Graciliano Ramos (1892–1953) nasceu em Quebrangulo, Alagoas, e foi prefeito de Palmeira dos Índios. Foi preso em 1936 pelo governo Vargas, o que contou em _Memórias do cárcere_.],
+   sobre-pais: none),
   (mes: "MAR", pais: "Austrália", titulo: "A Chegada", autor: "Shaun Tan",
-   pergunta: "Que imagem ficou com você? O que ela diz sem palavras?"),
+   publicacao: 2006,
+   pergunta: "Que imagem ficou com você? O que ela diz sem palavras?",
+   sobre-livro: [Um romance gráfico sem nenhuma palavra. Um homem deixa a família para trás e tenta recomeçar a vida num país estranho, onde não entende a língua, os costumes nem os objetos.],
+   sobre-autor: [Shaun Tan (1974) é ilustrador e escritor, filho de pai malaio de origem chinesa. Ganhou o Oscar de curta de animação em 2011, com a adaptação do seu livro _The Lost Thing_.],
+   sobre-pais: [A Austrália tem cerca de 27 milhões de habitantes, e quase um terço deles nasceu em outro país. Antes da colonização britânica, a terra era habitada havia dezenas de milhares de anos pelos povos aborígenes.]),
   (mes: "ABR", pais: "Brasil", titulo: "As meninas", autor: "Lygia Fagundes Telles",
-   pergunta: "Como Lorena, Lia e Ana Clara enxergam o mesmo Brasil de 1973?"),
+   publicacao: 1973,
+   pergunta: "Como Lorena, Lia e Ana Clara enxergam o mesmo Brasil de 1973?",
+   sobre-livro: [Três universitárias dividem um pensionato de freiras em São Paulo, durante a ditadura militar: Lorena, rica e sonhadora; Lia, militante de esquerda; e Ana Clara, bonita e perdida nas drogas.],
+   sobre-autor: [Lygia Fagundes Telles (1918–2022) nasceu em São Paulo e é uma das grandes contistas brasileiras. Foi da Academia Brasileira de Letras e ganhou o Prêmio Camões em 2005.],
+   sobre-pais: none),
   (mes: "MAI", pais: "Tanzânia", titulo: "Paraíso", autor: "Abdulrazak Gurnah",
-   pergunta: "Onde você sentiu o poder agindo sobre a vida do protagonista?"),
+   publicacao: 1994,
+   pergunta: "Onde você sentiu o poder agindo sobre a vida do protagonista?",
+   sobre-livro: [Yusuf tem doze anos quando o pai o entrega a um comerciante rico para pagar uma dívida. Ele cresce viajando em caravanas pelo interior da África Oriental, pouco antes da Primeira Guerra.],
+   sobre-autor: [Abdulrazak Gurnah (1948) nasceu em Zanzibar e chegou à Inglaterra como refugiado em 1968. Foi professor de literatura e ganhou o Nobel de Literatura em 2021.],
+   sobre-pais: [A Tanzânia nasceu em 1964, da união de Tanganica com as ilhas de Zanzibar. Por séculos, a costa foi um ponto de encontro de comerciantes africanos, árabes e indianos no oceano Índico.]),
   (mes: "JUN", pais: "Brasil", titulo: "Relato de um certo Oriente", autor: "Milton Hatoum",
-   pergunta: "Muitas vozes contam esta história: em qual você mais confiou?"),
+   publicacao: 1989,
+   pergunta: "Muitas vozes contam esta história: em qual você mais confiou?",
+   sobre-livro: [Uma mulher volta a Manaus e reconstrói, a partir de várias vozes, a história da família libanesa que a criou. Foi o primeiro romance do autor e ganhou o Prêmio Jabuti.],
+   sobre-autor: [Milton Hatoum (1952) nasceu em Manaus, numa família de origem libanesa. Também escreveu _Dois irmãos_ e _Cinzas do Norte_.],
+   sobre-pais: none),
   (mes: "JUL", pais: "Nigéria", titulo: "Hibisco roxo", autor: "Chimamanda Ngozi Adichie",
-   pergunta: "Como a religião e o medo moldam a casa de Kambili?"),
+   publicacao: 2003,
+   pergunta: "Como a religião e o medo moldam a casa de Kambili?",
+   sobre-livro: [Kambili, de quinze anos, vive em Enugu sob o controle de um pai muito religioso e violento. Uma temporada na casa da tia, em Nsukka, muda o jeito como ela vê o mundo.],
+   sobre-autor: [Chimamanda Ngozi Adichie (1977) cresceu em Nsukka e hoje divide a vida entre a Nigéria e os Estados Unidos. Também escreveu _Americanah_ e _Sejamos todos feministas_.],
+   sobre-pais: [A Nigéria é o país mais populoso da África, com mais de 200 milhões de habitantes e centenas de línguas. Ficou independente do Reino Unido em 1960 e passou boa parte das décadas seguintes sob governos militares.]),
   (mes: "AGO", pais: "Brasil", titulo: "O filho eterno", autor: "Cristovão Tezza",
-   pergunta: "O que muda no pai ao longo do livro? E o que não muda?"),
+   publicacao: 2007,
+   pergunta: "O que muda no pai ao longo do livro? E o que não muda?",
+   sobre-livro: [Um romance baseado na vida do autor. Um escritor ainda sem sucesso vê o primeiro filho nascer com síndrome de Down e conta, sem se poupar, como aprendeu a ser pai.],
+   sobre-autor: [Cristovão Tezza (1952) nasceu em Lages, Santa Catarina, e mora em Curitiba, onde foi professor da Universidade Federal do Paraná. _O filho eterno_ ganhou os principais prêmios literários do país.],
+   sobre-pais: none),
   (mes: "SET", pais: "Afeganistão", titulo: "A cidade do sol", autor: "Khaled Hosseini",
-   pergunta: "O que a amizade entre as protagonistas torna possível?"),
+   publicacao: 2007,
+   pergunta: "O que a amizade entre as protagonistas torna possível?",
+   sobre-livro: [Mariam e Laila, de gerações diferentes, acabam casadas com o mesmo homem em Cabul. A amizade entre elas atravessa trinta anos de guerra no país.],
+   sobre-autor: [Khaled Hosseini (1965) nasceu em Cabul e vive nos Estados Unidos desde 1980, onde trabalhou como médico. Ficou conhecido com _O caçador de pipas_.],
+   sobre-pais: [O Afeganistão é um país montanhoso da Ásia Central, com cerca de 40 milhões de habitantes. Vive em guerra quase sem parar desde a invasão soviética de 1979, e o Talibã governa o país desde 2021.]),
   (mes: "OUT", pais: "Brasil", titulo: "O avesso da pele", autor: "Jeferson Tenório",
-   pergunta: "Que conversa entre pai e filho atravessa o livro inteiro?"),
+   publicacao: 2020,
+   pergunta: "Que conversa entre pai e filho atravessa o livro inteiro?",
+   sobre-livro: [Pedro reconstrói a vida do pai, Henrique, um professor negro de Porto Alegre morto numa abordagem policial. Ganhou o Prêmio Jabuti de 2021.],
+   sobre-autor: [Jeferson Tenório (1977) nasceu no Rio de Janeiro e mora em Porto Alegre, onde é professor de literatura. _O avesso da pele_ é o seu terceiro romance.],
+   sobre-pais: none),
   (mes: "NOV", pais: "China", titulo: "O problema dos três corpos", autor: "Cixin Liu",
-   pergunta: "Se o contato chegasse amanhã, a humanidade estaria pronta?"),
+   publicacao: 2008,
+   pergunta: "Se o contato chegasse amanhã, a humanidade estaria pronta?",
+   sobre-livro: [Durante a Revolução Cultural, uma jovem astrofísica toma uma decisão que vai mudar o destino da humanidade. Décadas depois, cientistas começam a morrer em Pequim e um pesquisador entra num estranho jogo de realidade virtual.],
+   sobre-autor: [Cixin Liu (1963) trabalhou por anos como engenheiro numa usina elétrica e escrevia ficção científica nas horas vagas. Foi o primeiro autor asiático a ganhar o Prêmio Hugo, em 2015.],
+   sobre-pais: [A China tem cerca de 1,4 bilhão de habitantes. A Revolução Cultural (1966 a 1976), onde o livro começa, perseguiu intelectuais e cientistas em todo o país.]),
 )
 
 // Quantas duplas de páginas para leituras fora do clube e páginas livres.
@@ -95,9 +142,23 @@
   }
 ]
 
-#let pergunta(texto, n-linhas: 3) = {
+// Uma linha de pontinhos, como os das páginas livres, para escrever em cima.
+#let linha-pontilhada(colunas: 24) = grid(
+  columns: (1fr,) * colunas,
+  ..range(colunas).map(_ => align(center, circle(radius: 0.65pt, fill: ponto-cor))),
+)
+
+// Como `linhas`, mas com fileiras de pontinhos no lugar da linha sólida.
+#let linhas-pontilhadas(n) = block(spacing: 0mm)[
+  #for _ in range(n) {
+    v(6mm)
+    linha-pontilhada()
+  }
+]
+
+#let pergunta(texto, n-linhas: 3, pontilhado: false) = {
   text(style: "italic", size: 10.5pt, texto)
-  linhas(n-linhas)
+  if pontilhado { linhas-pontilhadas(n-linhas) } else { linhas(n-linhas) }
   v(7mm)
 }
 
@@ -119,16 +180,9 @@
   #text(size: 28pt, weight: "bold")[Caderno de leituras]
   #v(4mm)
   #text(size: 16pt)[#ano]
-  #v(105mm)
-  #text(fill: azul)[#underline("https://livro.sorocaba.br")]
 ]
 
 #let pagina-como-usar() = [
-  #cabecalho("Antes de começar")
-  #titulo-pagina("Como usar este caderno")
-  • O caderno é seu, faça o que achar melhor
-
-  #v(8mm)
   #text(style: "italic")[O que espero das leituras deste ano:]
   #linhas(10)
   #v(10mm)
@@ -150,24 +204,20 @@
 }
 
 #let pagina-mapa() = [
-  #cabecalho("Mapa do ano")
-  #titulo-pagina("Clube")
+  #titulo-pagina("Livros do Clube")
   #for (i, livro) in livros.enumerate() {
+    let dia = data-do-encontro(i + 1).display("[day]")
+    let mes = nomes-dos-meses.at(i).slice(0, 3)
     grid(
-      columns: (7mm, 13mm, 1fr, 20mm),
-      caixa(), text(fill: azul, size: 8.5pt, weight: "bold", livro.mes),
+      columns: (7mm, 16mm, 1fr),
+      caixa(), text(fill: azul, size: 8.5pt, weight: "bold")[#dia/#mes],
       [
         #text(weight: "bold", size: 10.5pt, livro.titulo) \
         #text(fill: cinza, size: 8.5pt)[#livro.autor · #livro.pais]
       ],
-      align(right, text(size: 10.5pt, data-do-encontro(i + 1).display("[day]/[month]"))),
     )
     v(2mm)
   }
-  #v(3mm)
-  #text(style: "italic", fill: cinza, size: 9.5pt)[
-    Brasil e mundo, alternando.
-  ]
   #v(8mm)
   Encontros sempre na quarta quinta-feira do mês.
 
@@ -175,96 +225,100 @@
 ]
 
 #let pagina-quero-ler() = [
-  #cabecalho("Meu ano de leitura")
-  #titulo-pagina("Outras leituras")
-  #for _ in range(10) {
-    grid(columns: (7mm, 1fr), caixa(), linhas(1))
-    v(2.5mm)
+  #titulo-pagina("Outros livros")
+  #for _ in range(18) {
+    grid(columns: (7mm, 1fr), align: bottom, caixa(), linha-pontilhada(colunas: 22))
+    v(4mm)
   }
-  #v(4mm)
-  #text(style: "italic")[Uma meta para o ano:]
-  #linhas(3)
 ]
 
+// Uma estrela vazia de cinco pontas, para pintar.
+#let estrela(raio: 3.6mm) = {
+  let pontas = range(10).map(i => {
+    let r = if calc.even(i) { raio } else { raio * 0.42 }
+    let angulo = -90deg + i * 36deg
+    (raio + r * calc.cos(angulo), raio + r * calc.sin(angulo))
+  })
+  box(width: 2 * raio, height: 2 * raio, baseline: 25%,
+    place(polygon(stroke: 0.7pt + black, ..pontas)))
+}
+
+// A nota do livro: cinco estrelas para pintar.
 #let nota() = {
-  for i in range(1, 6) {
-    box(
-      width: 6.8mm, height: 6.8mm, stroke: 0.7pt + black, radius: 50%,
-      baseline: 30%, align(center + horizon, text(size: 8pt, str(i))),
-    )
-    h(2mm)
+  for i in range(5) {
+    estrela()
+    if i < 4 { h(2.5mm) }
   }
 }
 
-#let nota-e-recomendacao() = {
-  nota()
-  v(4mm)
-  caixa(); h(2mm); text(fill: cinza, size: 9pt)[recomendaria]
-  h(10mm)
-  caixa(); h(2mm); text(fill: cinza, size: 9pt)[não recomendaria]
+#let opcao(texto) = {
+  caixa(); h(2mm); text(fill: cinza, size: 9pt, texto)
 }
 
 #let pagina-livro-esquerda(mes, livro) = [
   #cabecalho[#nomes-dos-meses.at(mes - 1) · #livro.pais]
   #text(size: 20pt, weight: "bold", livro.titulo)
   #v(2mm)
-  #text(fill: cinza, livro.autor)
+  #text(fill: cinza)[#livro.autor · #livro.publicacao]
   #v(6mm)
-  #nota-e-recomendacao()
+  #nota()
+  #v(5mm)
+  #opcao[recomendaria] #h(1fr) #opcao[terminei de ler] #h(1fr) #opcao[fui ao encontro]
   #v(8mm)
-  #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[terminei de ler]
-  #h(10mm)
-  #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[fui ao encontro]
-  #v(10mm)
-  #pergunta("Uma frase, cena ou imagem:", n-linhas: 3)
-  #pergunta(livro.pergunta, n-linhas: 4)
-  #pergunta("O que eu quero perguntar ou discutir:", n-linhas: 3)
+  #set par(justify: true, leading: 0.6em, spacing: 1em)
+  #text(size: 10pt)[
+    #livro.sobre-livro
+
+    #livro.sobre-autor
+
+    #if livro.sobre-pais != none { livro.sobre-pais }
+  ]
+  #v(1fr)
+  #set par(spacing: 0.9em)
+  #for p in ("Uma frase, cena ou imagem:", livro.pergunta, "O que eu quero perguntar ou discutir:") {
+    text(style: "italic", size: 10.5pt, p)
+    parbreak()
+  }
 ]
 
 #let pagina-livre() = [
-  #cabecalho("Espaço livre")
-  #text(style: "italic", fill: cinza, size: 9.5pt)[escreva, desenhe, cole, rabisque]
-  #v(4mm)
-  #pontos(150mm)
+  #pontos(180mm)
 ]
 
 #let pagina-fora-do-clube-esquerda() = [
-  #cabecalho("Fora do clube")
   #text(fill: cinza, size: 8.5pt, weight: "bold")[Título]
-  #linhas(1)
+  #linhas-pontilhadas(1)
   #v(7mm)
   #text(fill: cinza, size: 8.5pt, weight: "bold")[Autor(a)]
-  #linhas(1)
+  #linhas-pontilhadas(1)
   #v(9mm)
   #nota()
   #v(6mm)
-  #caixa() #h(2mm) #text(fill: cinza, size: 9pt)[terminei de ler]
+  #opcao[terminei de ler]
   #v(10mm)
-  #pergunta("Uma frase, cena ou imagem:", n-linhas: 4)
-  #pergunta("Do que este livro fala, para mim?", n-linhas: 4)
-  #pergunta("Se eu fosse levar este livro para o clube, o que eu perguntaria?", n-linhas: 3)
+  #pergunta("Uma frase, cena ou imagem:", n-linhas: 4, pontilhado: true)
+  #pergunta("Do que este livro fala, para mim?", n-linhas: 4, pontilhado: true)
+  #pergunta("Se eu fosse levar este livro para o clube, o que eu perguntaria?", n-linhas: 3, pontilhado: true)
 ]
 
 #let pagina-pontilhada() = [
-  #cabecalho("Páginas livres")
-  #pontos(162mm)
+  #pontos(180mm)
 ]
 
 #let pagina-fim-do-ano() = [
-  #cabecalho("Fim do ano")
   #titulo-pagina([Meu #ano em livros])
-  #pergunta("O livro do ano foi:", n-linhas: 2)
-  #pergunta("A conversa mais inesquecível foi sobre:", n-linhas: 2)
-  #pergunta("O livro que eu releria:", n-linhas: 2)
-  #pergunta("O que mais me surpreendeu:", n-linhas: 2)
-  #pergunta("Em 2028, quero ler mais:", n-linhas: 2)
+  #pergunta("O livro do ano foi:", n-linhas: 2, pontilhado: true)
+  #pergunta("A conversa mais inesquecível foi sobre:", n-linhas: 2, pontilhado: true)
+  #pergunta("O livro que eu releria:", n-linhas: 2, pontilhado: true)
+  #pergunta("O que mais me surpreendeu:", n-linhas: 2, pontilhado: true)
+  #pergunta("Em 2028, quero ler mais:", n-linhas: 2, pontilhado: true)
 ]
 
 #let pagina-frases() = [
-  #cabecalho("Frases para guardar")
+  #titulo-pagina("Frases para guardar")
   #for _ in range(6) {
-    linhas(3)
-    v(7mm)
+    linhas-pontilhadas(3)
+    v(5mm)
   }
 ]
 
