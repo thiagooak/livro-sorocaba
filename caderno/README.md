@@ -25,8 +25,13 @@ typst compile --input modo=imprimir caderno.typ caderno-imprimir.pdf
 # caderninhos separados (assinaturas) + capa, para costurar e colar a capa
 typst compile --input modo=caderninhos caderno.typ caderno-caderninhos.pdf
 
+# caderninhos com a costura aparente: sem capa separada, a capa é a
+# primeira página do primeiro caderninho, no mesmo papel do miolo
+typst compile --input modo=aparente caderno.typ caderno-aparente.pdf
+
 # o mesmo, separado em arquivos para impressora sem frente e verso
-./gerar-impressao.sh
+./gerar-impressao.sh            # modo caderninhos
+./gerar-impressao.sh aparente   # modo aparente
 ```
 
 São 50 páginas. A capa e a quarta capa ficam numa folha só, com o verso em
@@ -43,6 +48,9 @@ Tudo fica em `caderno.typ`:
   extras e páginas pontilhadas o caderno tem;
 - `caderninhos`, os tamanhos das assinaturas no modo `caderninhos`
   (hoje 12 + 12 + 12 + 12 páginas, sem a capa e a quarta capa);
+- `caderninhos-aparente`, os tamanhos no modo `aparente` (hoje
+  16 + 12 + 12 + 12, incluindo a capa, a quarta capa e uma página em
+  branco atrás de cada uma);
 - os textos de cada página, nas funções `pagina-*`.
 
 O miolo (o total de páginas menos a capa e a quarta capa) precisa continuar
@@ -90,12 +98,47 @@ separada em volta.
    ao meio, encaixe o miolo dentro dela e cole a lombada na dobra da capa.
    Deixe secar prensado sob livros pesados.
 
+### Caderninhos com a costura aparente (modo `aparente`)
+
+O próximo protótipo, mais simples que o modo `caderninhos`: não há capa
+separada nem cola. A "capa" é a primeira página do primeiro caderninho e a
+quarta capa é a última página do último, no mesmo papel do miolo (com uma
+página em branco atrás de cada uma). A corrente de laços da costura fica
+aparente na lombada — a linha vermelha vira o elemento visual do caderno.
+
+1. Imprima o PDF inteiro em A4, frente e verso **virando na borda curta**,
+   escala 100%, tudo no mesmo papel (pólen/offset 90g). São 13 folhas.
+2. Dobre cada folha ao meio e monte os caderninhos na ordem em que as
+   folhas saíram: o primeiro tem 4 folhas, os outros têm 3 folhas cada.
+   A primeira folha do primeiro caderninho é a capa.
+3. Com a sovela, fure a dobra de cada caderninho em 3 pontos: no centro e
+   a uns 7cm acima e abaixo dele. Use o primeiro como gabarito.
+4. Costure os caderninhos um no outro com a linha vermelha (uns 2m por
+   caderno), na ordem inversa à de leitura, empilhando cada um sobre o
+   anterior: caderninho 4, 3, 2, 1. Assim a capa termina por cima, sem
+   precisar virar a pilha.
+5. O primeiro caderninho da costura (o 4) se costura como no modo simples,
+   sem amarrar no fim: entre pelo furo do meio de fora para dentro,
+   deixando uns 15cm de linha sobrando; saia pelo furo de cima, desça pela
+   lombada e entre pelo furo de baixo; volte por dentro e saia pelo furo
+   do meio.
+6. Cada caderninho seguinte entra com o laço de ligação (*kettle stitch*):
+   entre pelo furo do meio, saia pelo de cima, passe a agulha por baixo da
+   linha do caderninho anterior antes de voltar pelo mesmo furo,
+   atravesse por dentro até o furo de baixo, repita o laço e volte ao furo
+   do meio. Aperte bem cada laço: sem cola, é a costura sozinha que segura
+   o caderno.
+7. No fim, amarre a linha na ponta que ficou sobrando no começo, com dois
+   nós encostados na lombada, e corte o excesso.
+
 ### Impressora sem frente e verso automático
 
 `./gerar-impressao.sh` gera, na pasta `impressao/`, o modo `caderninhos`
-separado em arquivos:
+(ou o modo `aparente`, com `./gerar-impressao.sh aparente`) separado em
+arquivos:
 
-- `0-capa.pdf`: a capa, de um lado só (verso em branco);
+- `0-capa.pdf`: a capa, de um lado só (verso em branco) — só no modo
+  `caderninhos`; no modo `aparente` não há capa separada;
 - para cada caderninho, `N-caderninho-N-frente.pdf` (a frente de cada
   folha, da primeira à última) e `N-caderninho-N-verso.pdf` (o verso de
   cada folha, em ordem invertida: da última folha para a primeira).
