@@ -97,18 +97,21 @@ separado em arquivos:
 
 - `0-capa.pdf`: a capa, de um lado só (verso em branco);
 - para cada caderninho, `N-caderninho-N-frente.pdf` (a frente de cada
-  folha) e `N-caderninho-N-verso.pdf` (o verso de cada folha).
+  folha, da primeira à última) e `N-caderninho-N-verso.pdf` (o verso de
+  cada folha, em ordem invertida: da última folha para a primeira).
 
 Para cada caderninho:
 
 1. Imprima o arquivo `frente`, em A4, escala 100%.
-2. Pegue as folhas impressas e coloque de volta na bandeja para imprimir
-   do outro lado, sem mudar a ordem delas.
+2. Pegue a pilha de folhas como saiu da impressora e coloque de volta na
+   bandeja para imprimir do outro lado. O `verso` começa pela última folha,
+   então a primeira a entrar precisa ser a última que saiu.
 3. Imprima o arquivo `verso`.
 
 Cada impressora puxa o papel de um jeito. Antes de imprimir tudo, teste com
-uma folha: imprima só a primeira página do `frente`, marque com um lápis
+uma folha: imprima só a última página do `frente`, marque com um lápis
 qual é a borda de cima e por qual lado ela entrou, coloque de volta e
-imprima só a primeira página do `verso`. A página 2 precisa ficar atrás da
-página 1, do mesmo lado do papel e sem ficar de cabeça para baixo. Quando
+imprima só a primeira página do `verso` (que é o verso da última folha).
+As páginas do verso precisam ficar no mesmo lado do papel que as da frente
+e sem ficar de cabeça para baixo. Quando
 acertar, faça sempre do mesmo jeito.

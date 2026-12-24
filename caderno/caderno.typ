@@ -394,6 +394,9 @@
     (parte == none or p == parte) and (lado == none or l == lado)
   ))
   assert(lados.len() > 0, message: "nenhum lado de folha para essa parte e lado")
+  // Só o verso: da última folha para a primeira, que é a ordem em que as
+  // folhas voltam para a bandeja depois de impressa a frente.
+  if lado == "verso" { lados = lados.rev() }
   for (i, (esq, dir, ..)) in lados.enumerate() {
     folha(esq, dir)
     if i + 1 < lados.len() { pagebreak() }
