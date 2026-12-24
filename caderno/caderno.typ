@@ -183,7 +183,7 @@
 ]
 
 #let pagina-como-usar() = [
-  #text(style: "italic")[O que espero das leituras deste ano:]
+  #text(style: "italic")[O que espero das leituras deste ano?]
   #linhas(10)
   #v(10mm)
   Nome:
@@ -275,7 +275,7 @@
   ]
   #v(1fr)
   #set par(spacing: 0.9em)
-  #for p in ("Uma frase, cena ou imagem:", livro.pergunta, "O que eu quero perguntar ou discutir:") {
+  #for p in ("Que frase, cena ou imagem ficou comigo?", livro.pergunta, "O que eu quero perguntar ou discutir?") {
     text(style: "italic", size: 10.5pt, p)
     parbreak()
   }
@@ -296,7 +296,7 @@
   #v(6mm)
   #opcao[terminei de ler]
   #v(10mm)
-  #pergunta("Uma frase, cena ou imagem:", n-linhas: 4, pontilhado: true)
+  #pergunta("Que frase, cena ou imagem ficou comigo?", n-linhas: 4, pontilhado: true)
   #pergunta("Do que este livro fala, para mim?", n-linhas: 4, pontilhado: true)
   #pergunta("Se eu fosse levar este livro para o clube, o que eu perguntaria?", n-linhas: 3, pontilhado: true)
 ]
@@ -307,11 +307,11 @@
 
 #let pagina-fim-do-ano() = [
   #titulo-pagina([Meu #ano em livros])
-  #pergunta("O livro do ano foi:", n-linhas: 2, pontilhado: true)
-  #pergunta("A conversa mais inesquecível foi sobre:", n-linhas: 2, pontilhado: true)
-  #pergunta("O livro que eu releria:", n-linhas: 2, pontilhado: true)
-  #pergunta("O que mais me surpreendeu:", n-linhas: 2, pontilhado: true)
-  #pergunta("Em 2028, quero ler mais:", n-linhas: 2, pontilhado: true)
+  #pergunta("Qual foi o livro do ano?", n-linhas: 2, pontilhado: true)
+  #pergunta("Sobre o que foi a conversa mais inesquecível?", n-linhas: 2, pontilhado: true)
+  #pergunta("Que livro eu releria?", n-linhas: 2, pontilhado: true)
+  #pergunta("O que mais me surpreendeu?", n-linhas: 2, pontilhado: true)
+  #pergunta([O que eu quero ler mais em #(ano + 1)?], n-linhas: 2, pontilhado: true)
 ]
 
 #let pagina-frases() = [
@@ -385,9 +385,12 @@
   },
 )[
   #paginas-uso.at(numero - 1)
+  // O número fica na margem de baixo, fora da área do conteúdo, como no
+  // modo de leitura, para não ficar em cima do que vai no pé da página.
   #if tem-numero(numero, paginas-uso.len()) {
     place(
       if lado == "esquerda" { bottom + left } else { bottom + right },
+      dy: 6mm,
       text(fill: cinza, size: 8pt, str(numero)),
     )
   }
