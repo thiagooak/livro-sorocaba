@@ -14,6 +14,7 @@ Na Vercel, `vercel.json` já configura o build (`node build.mjs`) e a pasta de s
 | Arquivo                         | Vira                                            |
 | ------------------------------- | ----------------------------------------------- |
 | `src/livros/*.html`             | o livro mais recente vai para `/`, os outros para `/anteriores` |
+| `src/proximos.txt`              | a lista "Próximos Livros" na `/` (só os que vêm depois do livro atual) |
 | `src/coluninha/AAAA-MM-DD.html` | `/coluninha/AAAA-MM-DD.html` e a lista em `/coluninha` |
 | `src/paginas/sobre.html`        | `/sobre`                                        |
 | `src/layout.html`               | `<head>` e menu de todas as páginas             |
@@ -46,6 +47,8 @@ Cada arquivo em `src/` começa com um cabeçalho `chave: valor` entre `---` e de
 
    Opcionais: `hora` (padrão `19h`), `local` (padrão `Bretão`) ou `encontro` para escrever a frase inteira.
 3. O livro anterior vai sozinho para `/anteriores`. Troque a sinopse dele pela sua resenha.
+   O livro novo também sai sozinho da lista de próximos livros, porque ela só mostra
+   o que tem data depois do livro atual. Para mudar a lista, edite `src/proximos.txt`.
 4. Se mudar o calendário, edite `public/clube-do-livro.ics`.
 
 ## Coluninha nova

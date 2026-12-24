@@ -69,6 +69,35 @@ function lerPasta(pasta) {
         .map((f) => ({ arquivo: f, ...ler(path.join(dir, f)) }));
 }
 
+// País -> código de duas letras, para a bandeira. Para um país novo, adicione aqui.
+const PAISES = {
+    'Afeganistão': 'AF', 'Alemanha': 'DE', 'Austrália': 'AU', 'Brasil': 'BR', 'China': 'CN',
+    'EUA': 'US', 'Finlândia': 'FI', 'Irã': 'IR', 'Irlanda': 'IE', 'Japão': 'JP',
+    'Nigéria': 'NG', 'Tanzânia': 'TZ',
+};
+
+// "Brasil" -> "🇧🇷"
+function bandeira(pais) {
+    const codigo = PAISES[pais];
+    if (!codigo) throw new Error(`bandeira: país desconhecido "${pais}" (adicione em PAISES no build.mjs)`);
+    return String.fromCodePoint(...[...codigo].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
+
+// src/proximos.txt: uma linha por livro, "data | país | título | autor | link".
+function lerProximos() {
+    const arquivo = path.join(SRC, 'proximos.txt');
+    if (!fs.existsSync(arquivo)) return [];
+    return fs.readFileSync(arquivo, 'utf8').split(/\r?\n/)
+        .filter((l) => l.trim() && !l.trim().startsWith('#'))
+        .map((l) => {
+            const [data, pais, titulo, autor, link] = l.split('|').map((c) => c.trim());
+            if (!titulo || !autor) throw new Error(`src/proximos.txt: linha incompleta: ${l}`);
+            partes(data); // valida a data
+            return { data, pais, titulo, autor, link };
+        })
+        .sort((a, b) => a.data.localeCompare(b.data));
+}
+
 function exigir(item, campos, onde) {
     for (const c of campos) {
         if (!item.meta[c]) throw new Error(`${onde}/${item.arquivo}: falta o campo "${c}"`);
@@ -143,13 +172,23 @@ function gerar() {
     ${m.preco ? `${m.preco} na ` : ''}<a href="${attr(m.link)}" target="_blank">${m.loja ?? 'loja'}</a>
 </p>`);
         }
+        const proximos = lerProximos().filter((p) => p.data > m.data);
+        const listaProximos = proximos.length
+            ? `\n\n<h2>Próximos Livros</h2>\n\n<ul>\n` + proximos
+                  .map((p) => {
+                      const titulo = p.link ? `<a href="${attr(p.link)}" target="_blank">${p.titulo}</a>` : p.titulo;
+                      const mes = partes(p.data).mes.slice(0, 3);
+                      return `    <li>${mes} <span title="${attr(p.pais)}">${bandeira(p.pais)}</span> ${titulo} de ${p.autor}</li>`;
+                  })
+                  .join('\n') + `\n</ul>`
+            : '';
         saida.set('index.html', pagina({
             url: '/',
             titulo: 'Clube do Livro Desconectado',
             descricao: `${dia} de ${mes}.\n${m.titulo}, por ${m.autor}.\n${m.resumo ?? ''}`.trim(),
             imagem: m.capa_og ?? m.capa,
             imagemAlt: m.capa_alt,
-            conteudo: `<h2>Livro Atual</h2>\n\n${blocoLivro(atual)}\n\n${extras.join('\n\n')}`,
+            conteudo: `<h2>Livro Atual</h2>\n\n${blocoLivro(atual)}\n\n${extras.join('\n\n')}${listaProximos}`,
         }));
     }
 
