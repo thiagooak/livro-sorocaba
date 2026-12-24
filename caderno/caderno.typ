@@ -42,14 +42,18 @@
 #let leituras-fora-do-clube = 6
 #let paginas-livres = 9
 
-// Tamanhos dos caderninhos (assinaturas) nos modos `caderninhos` e
-// `aparente`: cada um é um grupinho de folhas dobradas, costurado nos
-// outros. A capa (primeira página) e a quarta capa (última) ficam fora do
-// miolo, então a soma precisa ser o total de páginas menos 2. No modo
-// `caderninhos` a capa é uma folha dobrada e colada na lombada; no modo
-// `aparente` ela é cortada em duas e costurada junto, com a costura à
-// mostra e sem cola.
+// Tamanhos dos caderninhos (assinaturas) no modo `caderninhos`: cada um é
+// um grupinho de folhas dobradas, costurado nos outros, com uma capa
+// separada em volta. A capa (primeira página) e a quarta capa (última)
+// ficam só na capa, então a soma precisa ser o total de páginas menos 2.
 #let caderninhos = (12, 12, 12, 12)
+
+// No modo `aparente` não há capa separada: a capa é a primeira página do
+// primeiro caderninho e a quarta capa é a última do último, no mesmo papel
+// do miolo, com uma página em branco atrás de cada uma. A costura fica à
+// mostra na lombada, sem cola. A soma precisa ser o total de páginas mais
+// as duas em branco.
+#let caderninhos-aparente = (16, 12, 12, 12)
 
 // ---------------------------------------------------------------- estilo
 // Mesmo espírito do site livro.sorocaba.br: branco, serifada, preto,
@@ -302,14 +306,23 @@
   message: "o miolo (todas as páginas menos a capa e a quarta capa) precisa ter um total de páginas múltiplo de 4",
 )
 
+// Páginas do modo `aparente`: as mesmas, com uma em branco atrás da capa
+// e outra antes da quarta capa.
+#let paginas-aparente = (
+  (paginas.first(), [])
+    + paginas.slice(1, paginas.len() - 1)
+    + ([], paginas.last())
+)
+
 #let modo = sys.inputs.at("modo", default: "leitura")
 
-// As duas primeiras páginas e a última (verso do caderno) ficam sem número.
-#let tem-numero(numero) = numero > 2 and numero < paginas.len()
+// As duas primeiras páginas e as duas últimas (verso do caderno) ficam sem
+// número.
+#let tem-numero(numero, total) = numero > 2 and numero < total - 1
 
 // Uma página A5 posicionada num lado da folha A4 deitada.
 // `lado` é "esquerda" ou "direita"; a margem maior fica junto à dobra.
-#let pagina-na-folha(numero, lado) = box(
+#let pagina-na-folha(numero, lado, paginas-uso) = box(
   width: 148.5mm, height: 210mm,
   inset: if lado == "esquerda" {
     (left: 12mm, right: 15mm, top: 12mm, bottom: 12mm)
@@ -317,8 +330,8 @@
     (left: 15mm, right: 12mm, top: 12mm, bottom: 12mm)
   },
 )[
-  #paginas.at(numero - 1)
-  #if tem-numero(numero) {
+  #paginas-uso.at(numero - 1)
+  #if tem-numero(numero, paginas-uso.len()) {
     place(
       if lado == "esquerda" { bottom + left } else { bottom + right },
       text(fill: cinza, size: 8pt, str(numero)),
@@ -326,38 +339,13 @@
   }
 ]
 
-// Marcas de furo da capa no modo `aparente`: três pontos a 7mm da borda da
-// lombada, nas mesmas alturas dos furos dos caderninhos (centro e 7cm acima
-// e abaixo dele). `lado` é o lado da folha em que a capa está.
-#let marcas-de-furo(lado) = {
-  for altura in (35mm, 105mm, 175mm) {
-    place(
-      top + left,
-      dx: if lado == "esquerda" { 148.5mm - 7mm } else { 148.5mm + 7mm },
-      dy: altura,
-      circle(radius: 1.1mm, stroke: 0.5pt + cinza),
-    )
-  }
-}
 
 // `none` é uma página em branco (o verso da capa e da quarta capa).
-// Com `capas: true` (modo `aparente`), desenha a linha de corte no meio da
-// folha e as marcas de furo das duas capas.
-#let folha(esq, dir, capas: false) = box(width: 297mm, height: 210mm)[
-  #grid(
-    columns: (148.5mm, 148.5mm),
-    if esq != none { pagina-na-folha(esq, "esquerda") },
-    if dir != none { pagina-na-folha(dir, "direita") },
-  )
-  #if capas {
-    place(top + left, dx: 148.5mm, line(
-      angle: 90deg, length: 210mm,
-      stroke: (paint: cinza, thickness: 0.4pt, dash: "dashed"),
-    ))
-    marcas-de-furo("esquerda")
-    marcas-de-furo("direita")
-  }
-]
+#let folha(esq, dir, paginas-uso) = grid(
+  columns: (148.5mm, 148.5mm),
+  if esq != none { pagina-na-folha(esq, "esquerda", paginas-uso) },
+  if dir != none { pagina-na-folha(dir, "direita", paginas-uso) },
+)
 
 // Lados de folha (frente e verso de cada folha) de um bloco de páginas
 // que começa na página `inicio` (1-based) e tem `quantidade` páginas,
@@ -379,7 +367,9 @@
 #let lado = sys.inputs.at("lado", default: none)
 
 // Quantos caderninhos existem, para o gerar-impressao.sh.
-#metadata(caderninhos.len()) <caderninhos>
+#metadata(
+  if modo == "aparente" { caderninhos-aparente.len() } else { caderninhos.len() },
+) <caderninhos>
 
 #if modo == "imprimir" or modo == "caderninhos" or modo == "aparente" {
   set page(width: 297mm, height: 210mm, margin: 0mm)
@@ -387,21 +377,23 @@
   let marcar(lados, nome) = lados
     .enumerate()
     .map(((i, (esq, dir))) => (esq, dir, nome, if calc.even(i) { "frente" } else { "verso" }))
+  let paginas-uso = if modo == "aparente" { paginas-aparente } else { paginas }
   let lados = ()
   if modo == "caderninhos" or modo == "aparente" {
-    // Primeiro lado: a capa separada (contracapa à esquerda, capa à
-    // direita), para imprimir de um lado só em papel grosso. No modo
-    // `aparente` essa folha é cortada ao meio, virando capa e contracapa
-    // soltas, costuradas junto com os caderninhos.
-    lados.push((paginas.len(), 1, "capa", "frente"))
-    // Depois, cada caderninho do miolo imposto separadamente, na ordem de
-    // empilhar.
+    // Cada caderninho imposto separadamente, na ordem de empilhar. No modo
+    // `caderninhos` o primeiro lado é a capa separada (contracapa à
+    // esquerda, capa à direita), para imprimir de um lado só em papel
+    // grosso; no modo `aparente` não há capa separada.
+    let tamanhos = if modo == "aparente" { caderninhos-aparente } else { caderninhos }
+    if modo == "caderninhos" {
+      lados.push((paginas.len(), 1, "capa", "frente"))
+    }
     assert(
-      caderninhos.sum() == paginas.len() - 2,
-      message: "a soma dos caderninhos precisa ser o total de páginas menos 2 (a capa e a quarta capa)",
+      tamanhos.sum() == paginas-uso.len() - if modo == "aparente" { 0 } else { 2 },
+      message: "a soma dos caderninhos não bate com o total de páginas do modo",
     )
-    let inicio = 2
-    for (n, quantidade) in caderninhos.enumerate() {
+    let inicio = if modo == "aparente" { 1 } else { 2 }
+    for (n, quantidade) in tamanhos.enumerate() {
       assert(
         calc.rem(quantidade, 4) == 0,
         message: "cada caderninho precisa de um total de páginas múltiplo de 4",
@@ -425,8 +417,8 @@
     (parte == none or p == parte) and (lado == none or l == lado)
   ))
   assert(lados.len() > 0, message: "nenhum lado de folha para essa parte e lado")
-  for (i, (esq, dir, parte-do-lado, ..)) in lados.enumerate() {
-    folha(esq, dir, capas: modo == "aparente" and parte-do-lado == "capa")
+  for (i, (esq, dir, ..)) in lados.enumerate() {
+    folha(esq, dir, paginas-uso)
     if i + 1 < lados.len() { pagebreak() }
   }
 } else {
@@ -436,7 +428,7 @@
     margin: (inside: 15mm, outside: 12mm, top: 12mm, bottom: 12mm),
     footer: context {
       let numero = here().page()
-      if tem-numero(numero) { align(center, str(numero)) }
+      if tem-numero(numero, paginas.len()) { align(center, str(numero)) }
     },
   )
   for (i, pagina) in paginas.enumerate() {

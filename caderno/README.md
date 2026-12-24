@@ -25,8 +25,8 @@ typst compile --input modo=imprimir caderno.typ caderno-imprimir.pdf
 # caderninhos separados (assinaturas) + capa, para costurar e colar a capa
 typst compile --input modo=caderninhos caderno.typ caderno-caderninhos.pdf
 
-# caderninhos com a costura aparente: capa e contracapa soltas, costuradas
-# junto com o miolo, sem cola na lombada
+# caderninhos com a costura aparente: sem capa separada, a capa é a
+# primeira página do primeiro caderninho, no mesmo papel do miolo
 typst compile --input modo=aparente caderno.typ caderno-aparente.pdf
 
 # o mesmo, separado em arquivos para impressora sem frente e verso
@@ -46,8 +46,11 @@ Tudo fica em `caderno.typ`:
   pergunta-guia de cada livro;
 - `leituras-fora-do-clube` e `paginas-livres`, que controlam quantas duplas
   extras e páginas pontilhadas o caderno tem;
-- `caderninhos`, os tamanhos das assinaturas nos modos `caderninhos` e
-  `aparente` (hoje 12 + 12 + 12 + 12 páginas, sem a capa e a quarta capa);
+- `caderninhos`, os tamanhos das assinaturas no modo `caderninhos`
+  (hoje 12 + 12 + 12 + 12 páginas, sem a capa e a quarta capa);
+- `caderninhos-aparente`, os tamanhos no modo `aparente` (hoje
+  16 + 12 + 12 + 12, incluindo a capa, a quarta capa e uma página em
+  branco atrás de cada uma);
 - os textos de cada página, nas funções `pagina-*`.
 
 O miolo (o total de páginas menos a capa e a quarta capa) precisa continuar
@@ -97,41 +100,36 @@ separada em volta.
 
 ### Caderninhos com a costura aparente (modo `aparente`)
 
-O próximo protótipo: em vez de dobrar a capa em volta do miolo e colar a
-lombada, a capa e a contracapa são folhas soltas, costuradas junto com os
-caderninhos. A corrente de laços da costura fica aparente na lombada, sem
-cola nenhuma — a linha vermelha vira o elemento visual do caderno.
+O próximo protótipo, mais simples que o modo `caderninhos`: não há capa
+separada nem cola. A "capa" é a primeira página do primeiro caderninho e a
+quarta capa é a última página do último, no mesmo papel do miolo (com uma
+página em branco atrás de cada uma). A corrente de laços da costura fica
+aparente na lombada — a linha vermelha vira o elemento visual do caderno.
 
-1. O primeiro lado do PDF traz a contracapa à esquerda e a capa à direita,
-   com uma linha tracejada no meio e marcas de furo perto dela. Imprima só
-   ele, de um lado só, em papel grosso (kraft 200g), escala 100%, e corte a
-   folha ao meio pela linha tracejada. Fure as duas capas nos pontos
-   marcados: três furos a 7mm da borda da lombada, no centro e a 7cm acima
-   e abaixo dele.
-2. Os demais lados são o miolo, igual ao modo `caderninhos`: imprima em A4
-   frente e verso virando na borda curta, escala 100%, em papel pólen 90g.
-   Dobre cada folha ao meio e monte os 4 caderninhos na ordem (3 folhas
-   cada). Fure a dobra de cada um nos mesmos três pontos das capas.
-3. Costure com linha encerada vermelha (uns 2,5m por caderno), na ordem
-   inversa à de leitura, empilhando cada peça sobre a anterior: contracapa
-   (lado impresso para baixo), caderninho 4, 3, 2, 1 e por fim a capa (lado
-   impresso para cima). Assim, no fim, a capa fica por cima sem precisar
-   virar a pilha.
-4. A primeira peça (a contracapa) se costura como no modo simples: entre
-   pelo furo do meio pelo lado impresso, deixando uns 15cm de linha
-   sobrando; saia pelo furo de cima, desça pela margem e entre pelo furo
-   de baixo; volte por dentro e saia pelo furo do meio.
-5. Cada caderninho seguinte entra como no modo `caderninhos`: entre pelo
-   furo do meio, saia pelo de cima, passe a agulha por baixo da linha da
-   peça anterior antes de voltar pelo mesmo furo (o laço de ligação,
-   *kettle stitch*), atravesse por dentro até o furo de baixo, repita o
-   laço e volte ao furo do meio. Aperte bem cada laço: sem cola, é a
-   costura sozinha que segura o caderno.
-6. A capa, por último, entra pelo lado de dentro: entre pelo furo do meio
-   de dentro para fora, saia pelo furo de cima de fora para dentro fazendo
-   o laço na peça anterior, atravesse por dentro até o furo de baixo,
-   repita o laço, volte pelo furo do meio e amarre a linha no ponto
-   vizinho, pelo lado de dentro da capa. Corte o excesso.
+1. Imprima o PDF inteiro em A4, frente e verso **virando na borda curta**,
+   escala 100%, tudo no mesmo papel (pólen/offset 90g). São 13 folhas.
+2. Dobre cada folha ao meio e monte os caderninhos na ordem em que as
+   folhas saíram: o primeiro tem 4 folhas, os outros têm 3 folhas cada.
+   A primeira folha do primeiro caderninho é a capa.
+3. Com a sovela, fure a dobra de cada caderninho em 3 pontos: no centro e
+   a uns 7cm acima e abaixo dele. Use o primeiro como gabarito.
+4. Costure os caderninhos um no outro com a linha vermelha (uns 2m por
+   caderno), na ordem inversa à de leitura, empilhando cada um sobre o
+   anterior: caderninho 4, 3, 2, 1. Assim a capa termina por cima, sem
+   precisar virar a pilha.
+5. O primeiro caderninho da costura (o 4) se costura como no modo simples,
+   sem amarrar no fim: entre pelo furo do meio de fora para dentro,
+   deixando uns 15cm de linha sobrando; saia pelo furo de cima, desça pela
+   lombada e entre pelo furo de baixo; volte por dentro e saia pelo furo
+   do meio.
+6. Cada caderninho seguinte entra com o laço de ligação (*kettle stitch*):
+   entre pelo furo do meio, saia pelo de cima, passe a agulha por baixo da
+   linha do caderninho anterior antes de voltar pelo mesmo furo,
+   atravesse por dentro até o furo de baixo, repita o laço e volte ao furo
+   do meio. Aperte bem cada laço: sem cola, é a costura sozinha que segura
+   o caderno.
+7. No fim, amarre a linha na ponta que ficou sobrando no começo, com dois
+   nós encostados na lombada, e corte o excesso.
 
 ### Impressora sem frente e verso automático
 
@@ -139,7 +137,8 @@ cola nenhuma — a linha vermelha vira o elemento visual do caderno.
 (ou o modo `aparente`, com `./gerar-impressao.sh aparente`) separado em
 arquivos:
 
-- `0-capa.pdf`: a capa, de um lado só (verso em branco);
+- `0-capa.pdf`: a capa, de um lado só (verso em branco) — só no modo
+  `caderninhos`; no modo `aparente` não há capa separada;
 - para cada caderninho, `N-caderninho-N-frente.pdf` (a frente de cada
   folha) e `N-caderninho-N-verso.pdf` (o verso de cada folha).
 
