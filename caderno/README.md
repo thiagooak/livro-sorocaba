@@ -25,8 +25,13 @@ typst compile --input modo=imprimir caderno.typ caderno-imprimir.pdf
 # caderninhos separados (assinaturas) + capa, para costurar e colar a capa
 typst compile --input modo=caderninhos caderno.typ caderno-caderninhos.pdf
 
+# caderninhos com a costura aparente: capa e contracapa soltas, costuradas
+# junto com o miolo, sem cola na lombada
+typst compile --input modo=aparente caderno.typ caderno-aparente.pdf
+
 # o mesmo, separado em arquivos para impressora sem frente e verso
-./gerar-impressao.sh
+./gerar-impressao.sh            # modo caderninhos
+./gerar-impressao.sh aparente   # modo aparente
 ```
 
 São 50 páginas. A capa e a quarta capa ficam numa folha só, com o verso em
@@ -41,8 +46,8 @@ Tudo fica em `caderno.typ`:
   pergunta-guia de cada livro;
 - `leituras-fora-do-clube` e `paginas-livres`, que controlam quantas duplas
   extras e páginas pontilhadas o caderno tem;
-- `caderninhos`, os tamanhos das assinaturas no modo `caderninhos`
-  (hoje 12 + 12 + 12 + 12 páginas, sem a capa e a quarta capa);
+- `caderninhos`, os tamanhos das assinaturas nos modos `caderninhos` e
+  `aparente` (hoje 12 + 12 + 12 + 12 páginas, sem a capa e a quarta capa);
 - os textos de cada página, nas funções `pagina-*`.
 
 O miolo (o total de páginas menos a capa e a quarta capa) precisa continuar
@@ -90,10 +95,49 @@ separada em volta.
    ao meio, encaixe o miolo dentro dela e cole a lombada na dobra da capa.
    Deixe secar prensado sob livros pesados.
 
+### Caderninhos com a costura aparente (modo `aparente`)
+
+O próximo protótipo: em vez de dobrar a capa em volta do miolo e colar a
+lombada, a capa e a contracapa são folhas soltas, costuradas junto com os
+caderninhos. A corrente de laços da costura fica aparente na lombada, sem
+cola nenhuma — a linha vermelha vira o elemento visual do caderno.
+
+1. O primeiro lado do PDF traz a contracapa à esquerda e a capa à direita,
+   com uma linha tracejada no meio e marcas de furo perto dela. Imprima só
+   ele, de um lado só, em papel grosso (kraft 200g), escala 100%, e corte a
+   folha ao meio pela linha tracejada. Fure as duas capas nos pontos
+   marcados: três furos a 7mm da borda da lombada, no centro e a 7cm acima
+   e abaixo dele.
+2. Os demais lados são o miolo, igual ao modo `caderninhos`: imprima em A4
+   frente e verso virando na borda curta, escala 100%, em papel pólen 90g.
+   Dobre cada folha ao meio e monte os 4 caderninhos na ordem (3 folhas
+   cada). Fure a dobra de cada um nos mesmos três pontos das capas.
+3. Costure com linha encerada vermelha (uns 2,5m por caderno), na ordem
+   inversa à de leitura, empilhando cada peça sobre a anterior: contracapa
+   (lado impresso para baixo), caderninho 4, 3, 2, 1 e por fim a capa (lado
+   impresso para cima). Assim, no fim, a capa fica por cima sem precisar
+   virar a pilha.
+4. A primeira peça (a contracapa) se costura como no modo simples: entre
+   pelo furo do meio pelo lado impresso, deixando uns 15cm de linha
+   sobrando; saia pelo furo de cima, desça pela margem e entre pelo furo
+   de baixo; volte por dentro e saia pelo furo do meio.
+5. Cada caderninho seguinte entra como no modo `caderninhos`: entre pelo
+   furo do meio, saia pelo de cima, passe a agulha por baixo da linha da
+   peça anterior antes de voltar pelo mesmo furo (o laço de ligação,
+   *kettle stitch*), atravesse por dentro até o furo de baixo, repita o
+   laço e volte ao furo do meio. Aperte bem cada laço: sem cola, é a
+   costura sozinha que segura o caderno.
+6. A capa, por último, entra pelo lado de dentro: entre pelo furo do meio
+   de dentro para fora, saia pelo furo de cima de fora para dentro fazendo
+   o laço na peça anterior, atravesse por dentro até o furo de baixo,
+   repita o laço, volte pelo furo do meio e amarre a linha no ponto
+   vizinho, pelo lado de dentro da capa. Corte o excesso.
+
 ### Impressora sem frente e verso automático
 
 `./gerar-impressao.sh` gera, na pasta `impressao/`, o modo `caderninhos`
-separado em arquivos:
+(ou o modo `aparente`, com `./gerar-impressao.sh aparente`) separado em
+arquivos:
 
 - `0-capa.pdf`: a capa, de um lado só (verso em branco);
 - para cada caderninho, `N-caderninho-N-frente.pdf` (a frente de cada

@@ -5,6 +5,7 @@
 //   typst compile caderno.typ caderno-leitura.pdf
 //   typst compile --input modo=imprimir caderno.typ caderno-imprimir.pdf
 //   typst compile --input modo=caderninhos caderno.typ caderno-caderninhos.pdf
+//   typst compile --input modo=aparente caderno.typ caderno-aparente.pdf
 
 // ---------------------------------------------------------------- dados
 
@@ -41,11 +42,13 @@
 #let leituras-fora-do-clube = 6
 #let paginas-livres = 9
 
-// Tamanhos dos caderninhos (assinaturas) no modo `caderninhos`:
-// cada um é um grupinho de folhas dobradas, costurado nos outros,
-// com uma capa separada em volta. A capa (primeira página) e a quarta capa
-// (última) ficam só na capa, então a soma precisa ser o total de páginas
-// menos 2.
+// Tamanhos dos caderninhos (assinaturas) nos modos `caderninhos` e
+// `aparente`: cada um é um grupinho de folhas dobradas, costurado nos
+// outros. A capa (primeira página) e a quarta capa (última) ficam fora do
+// miolo, então a soma precisa ser o total de páginas menos 2. No modo
+// `caderninhos` a capa é uma folha dobrada e colada na lombada; no modo
+// `aparente` ela é cortada em duas e costurada junto, com a costura à
+// mostra e sem cola.
 #let caderninhos = (12, 12, 12, 12)
 
 // ---------------------------------------------------------------- estilo
@@ -323,12 +326,38 @@
   }
 ]
 
+// Marcas de furo da capa no modo `aparente`: três pontos a 7mm da borda da
+// lombada, nas mesmas alturas dos furos dos caderninhos (centro e 7cm acima
+// e abaixo dele). `lado` é o lado da folha em que a capa está.
+#let marcas-de-furo(lado) = {
+  for altura in (35mm, 105mm, 175mm) {
+    place(
+      top + left,
+      dx: if lado == "esquerda" { 148.5mm - 7mm } else { 148.5mm + 7mm },
+      dy: altura,
+      circle(radius: 1.1mm, stroke: 0.5pt + cinza),
+    )
+  }
+}
+
 // `none` é uma página em branco (o verso da capa e da quarta capa).
-#let folha(esq, dir) = grid(
-  columns: (148.5mm, 148.5mm),
-  if esq != none { pagina-na-folha(esq, "esquerda") },
-  if dir != none { pagina-na-folha(dir, "direita") },
-)
+// Com `capas: true` (modo `aparente`), desenha a linha de corte no meio da
+// folha e as marcas de furo das duas capas.
+#let folha(esq, dir, capas: false) = box(width: 297mm, height: 210mm)[
+  #grid(
+    columns: (148.5mm, 148.5mm),
+    if esq != none { pagina-na-folha(esq, "esquerda") },
+    if dir != none { pagina-na-folha(dir, "direita") },
+  )
+  #if capas {
+    place(top + left, dx: 148.5mm, line(
+      angle: 90deg, length: 210mm,
+      stroke: (paint: cinza, thickness: 0.4pt, dash: "dashed"),
+    ))
+    marcas-de-furo("esquerda")
+    marcas-de-furo("direita")
+  }
+]
 
 // Lados de folha (frente e verso de cada folha) de um bloco de páginas
 // que começa na página `inicio` (1-based) e tem `quantidade` páginas,
@@ -344,7 +373,7 @@
 
 // Para impressoras sem frente e verso automático dá para gerar só uma
 // parte e só um lado das folhas (veja o gerar-impressao.sh):
-//   --input parte=capa | 1 | 2 | ...   (só no modo `caderninhos`)
+//   --input parte=capa | 1 | 2 | ...   (modos `caderninhos` e `aparente`)
 //   --input lado=frente | verso
 #let parte = sys.inputs.at("parte", default: none)
 #let lado = sys.inputs.at("lado", default: none)
@@ -352,16 +381,18 @@
 // Quantos caderninhos existem, para o gerar-impressao.sh.
 #metadata(caderninhos.len()) <caderninhos>
 
-#if modo == "imprimir" or modo == "caderninhos" {
+#if modo == "imprimir" or modo == "caderninhos" or modo == "aparente" {
   set page(width: 297mm, height: 210mm, margin: 0mm)
   // Cada lado de folha: (esquerda, direita, parte, lado).
   let marcar(lados, nome) = lados
     .enumerate()
     .map(((i, (esq, dir))) => (esq, dir, nome, if calc.even(i) { "frente" } else { "verso" }))
   let lados = ()
-  if modo == "caderninhos" {
+  if modo == "caderninhos" or modo == "aparente" {
     // Primeiro lado: a capa separada (contracapa à esquerda, capa à
-    // direita), para imprimir de um lado só em papel grosso.
+    // direita), para imprimir de um lado só em papel grosso. No modo
+    // `aparente` essa folha é cortada ao meio, virando capa e contracapa
+    // soltas, costuradas junto com os caderninhos.
     lados.push((paginas.len(), 1, "capa", "frente"))
     // Depois, cada caderninho do miolo imposto separadamente, na ordem de
     // empilhar.
@@ -394,8 +425,8 @@
     (parte == none or p == parte) and (lado == none or l == lado)
   ))
   assert(lados.len() > 0, message: "nenhum lado de folha para essa parte e lado")
-  for (i, (esq, dir, ..)) in lados.enumerate() {
-    folha(esq, dir)
+  for (i, (esq, dir, parte-do-lado, ..)) in lados.enumerate() {
+    folha(esq, dir, capas: modo == "aparente" and parte-do-lado == "capa")
     if i + 1 < lados.len() { pagebreak() }
   }
 } else {
