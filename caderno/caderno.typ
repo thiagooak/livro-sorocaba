@@ -297,7 +297,7 @@
   #opcao[terminei de ler]
   #v(10mm)
   #pergunta("Que frase, cena ou imagem ficou comigo?", n-linhas: 4, pontilhado: true)
-  #pergunta("Do que este livro fala, para mim?", n-linhas: 4, pontilhado: true)
+  #pergunta("Nas entrelinhas, do que este livro fala?", n-linhas: 4, pontilhado: true)
   #pergunta("Se eu fosse levar este livro para o clube, o que eu perguntaria?", n-linhas: 3, pontilhado: true)
 ]
 
@@ -308,7 +308,7 @@
 #let pagina-fim-do-ano() = [
   #titulo-pagina([Meu #ano em livros])
   #pergunta("Qual foi o livro do ano?", n-linhas: 2, pontilhado: true)
-  #pergunta("Sobre o que foi a conversa mais inesquecível?", n-linhas: 2, pontilhado: true)
+  #pergunta("Qual foi o pior livro do ano?", n-linhas: 2, pontilhado: true)
   #pergunta("Que livro eu releria?", n-linhas: 2, pontilhado: true)
   #pergunta("O que mais me surpreendeu?", n-linhas: 2, pontilhado: true)
   #pergunta([O que eu quero ler mais em #(ano + 1)?], n-linhas: 2, pontilhado: true)
