@@ -247,24 +247,6 @@ ${p.corpo.trim()}`,
     // Escreve tudo do zero.
     fs.rmSync(DIST, { recursive: true, force: true });
     fs.cpSync(PUBLIC, DIST, { recursive: true, filter: (f) => path.basename(f) !== '.DS_Store' });
-
-    // Arquivos binários versionados em base64 (ex.: o PDF do caderninho,
-    // public/caderninho-2027.pdf.b64) são decodificados para o dist sem o
-    // sufixo .b64. Para atualizar, rode caderno/gerar-pdf-site.sh.
-    const decodificar = (pasta) => {
-        for (const e of fs.readdirSync(pasta, { withFileTypes: true })) {
-            const caminho = path.join(pasta, e.name);
-            if (e.isDirectory()) decodificar(caminho);
-            else if (e.name.endsWith('.b64')) {
-                const destino = caminho.slice(0, -'.b64'.length);
-                if (!fs.existsSync(destino)) {
-                    fs.writeFileSync(destino, Buffer.from(fs.readFileSync(caminho, 'utf8'), 'base64'));
-                }
-                fs.rmSync(caminho);
-            }
-        }
-    };
-    decodificar(DIST);
     for (const [rel, html] of saida) {
         const destino = path.join(DIST, rel);
         if (fs.existsSync(destino)) throw new Error(`dist/${rel} existe em public/ e também é gerado`);
