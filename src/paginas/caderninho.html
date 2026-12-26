@@ -1,0 +1,115 @@
+---
+titulo: Como fazer o caderninho de leituras
+descricao: Instruções para imprimir e costurar o caderninho de leituras 2027 do Clube do Livro Desconectado, na versão com a costura aparente.
+---
+<h2>Como fazer o caderninho de leituras</h2>
+
+<p>
+    O caderninho de 2027 é um A5 costurado à mão, com uma dupla de páginas
+    para cada livro do ano, espaço para outras leituras e páginas livres
+    pontilhadas. Nesta versão a costura fica aparente na lombada: não há
+    capa separada nem cola — a capa é a primeira página do primeiro
+    caderninho, no mesmo papel do miolo, e a linha vermelha vira o elemento
+    visual do caderno.
+</p>
+
+<h3>Você vai precisar de</h3>
+
+<ul>
+    <li>13 folhas A4 de papel pólen ou offset 90g (off-white fica bonito)</li>
+    <li>Uns 2 metros de linha encerada vermelha, de 0,8 a 1mm</li>
+    <li>Uma agulha de tapeçaria ou de encadernação, sem ponta</li>
+    <li>Uma sovela ou agulhão para furar</li>
+    <li>Uma base macia para furar sobre ela (EVA, cortiça ou um pano dobrado)</li>
+    <li>Uma dobradeira, ou as costas de uma colher, para marcar as dobras</li>
+    <li>Régua, lápis e tesoura</li>
+</ul>
+
+<h3>1. Gerar e imprimir o PDF</h3>
+
+<p>
+    O código do caderninho fica na pasta
+    <a href="https://github.com/thiagooak/livro-sorocaba/tree/main/caderno">caderno</a>
+    do repositório do site. Com o <a href="https://typst.app">Typst</a>
+    instalado, gere o PDF da versão aparente:
+</p>
+
+<pre>typst compile --input modo=aparente caderno.typ caderno-aparente.pdf</pre>
+
+<p>
+    Imprima o PDF inteiro em A4, frente e verso
+    <strong>virando na borda curta</strong> (<em>flip on short edge</em>),
+    em escala 100%, sem "ajustar à página". São 13 folhas, todas no mesmo
+    papel.
+</p>
+
+<p>
+    Se a sua impressora não faz frente e verso automático, o script
+    <code>./gerar-impressao.sh aparente</code> separa o PDF em arquivos de
+    frente e verso por caderninho. Imprima a frente, devolva a pilha à
+    bandeja e imprima o verso — o verso começa pela última folha, então a
+    primeira a entrar precisa ser a última que saiu. Teste antes com uma
+    folha só, marcando a lápis qual é a borda de cima.
+</p>
+
+<h3>2. Dobrar e montar os caderninhos</h3>
+
+<p>
+    Dobre cada folha ao meio, com a dobradeira, e monte os caderninhos na
+    ordem em que as folhas saíram da impressora: o primeiro tem 4 folhas
+    (a primeira folha dele é a capa), os outros três têm 3 folhas cada.
+    Confira se as páginas seguem a sequência e nenhuma ficou de cabeça
+    para baixo.
+</p>
+
+<h3>3. Furar</h3>
+
+<p>
+    Com a sovela sobre a base macia, fure a dobra de cada caderninho em 3
+    pontos: no centro e a uns 7cm acima e abaixo dele (ou seja, a uns
+    3,5cm de cada ponta). Use o primeiro caderninho como gabarito para os
+    outros, para os furos ficarem alinhados.
+</p>
+
+<h3>4. Costurar</h3>
+
+<p>
+    Costure com um fio único, sem nó na agulha. A ordem é inversa à de
+    leitura — caderninho 4, 3, 2, 1 — empilhando cada um sobre o anterior.
+    Assim a capa termina por cima, sem precisar virar a pilha no fim.
+</p>
+
+<ol>
+    <li>
+        Comece pelo caderninho 4: entre pelo furo do meio, de fora para
+        dentro, deixando uns 15cm de linha sobrando do lado de fora. Saia
+        pelo furo de cima, desça pela lombada e entre pelo furo de baixo.
+        Volte por dentro e saia pelo furo do meio. Não amarre ainda.
+    </li>
+    <li>
+        Apoie o caderninho 3 sobre o 4 e entre pelo furo do meio dele.
+        Saia pelo furo de cima e, antes de voltar pelo mesmo furo, passe a
+        agulha por baixo da linha do caderninho anterior, na lombada — esse
+        laço de ligação (<em>kettle stitch</em>) é o que amarra um
+        caderninho no outro.
+    </li>
+    <li>
+        Atravesse por dentro até o furo de baixo, repita o laço por baixo
+        da linha anterior, volte pelo furo de baixo e saia pelo furo do
+        meio.
+    </li>
+    <li>
+        Repita o mesmo com os caderninhos 2 e 1. Aperte bem cada laço:
+        sem cola, é a costura sozinha que segura o caderno, e a corrente de
+        laços aparentes é justamente o charme dele.
+    </li>
+    <li>
+        No fim, amarre a linha na ponta que ficou sobrando no começo, com
+        dois nós encostados na lombada, e corte o excesso.
+    </li>
+</ol>
+
+<p>
+    Pronto: um caderninho que abre plano, com a costura vermelha aparente.
+    Se a primeira tentativa sair tortinha, tudo bem — a segunda sai melhor.
+</p>
